@@ -32,6 +32,7 @@ AnalyzerCore::AnalyzerCore(){
   jhchoi_newtree3=new TTree("dummyTree3","dummyTree3");
   jhchoi_newtree4=new TTree("dummyTree4","dummyTree4");
 
+  cout << "[FIN] AnalyzerCore::AnalyzerCore " << endl;
   
 }
 /*

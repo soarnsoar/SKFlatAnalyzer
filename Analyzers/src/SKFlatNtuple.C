@@ -64,6 +64,8 @@ void SKFlatNtuple::Loop(){
 //==== Basic
 
 SKFlatNtuple::SKFlatNtuple(){
+  cout << "[SKFlatNtuple::SKFlatNtuple]  " << endl;
+
   MaxEvent = -1;
   NSkipEvent = 0;
   LogEvery = 1000;
@@ -76,6 +78,7 @@ SKFlatNtuple::SKFlatNtuple(){
   sumW = 1.;
   sumSign = 1.;
   Userflags.clear();
+  cout << "[FIN][SKFlatNtuple::SKFlatNtuple]  " << endl;
 }
 
 SKFlatNtuple::~SKFlatNtuple()
@@ -446,6 +449,18 @@ void SKFlatNtuple::Init()
   tau_IDBit = 0;
   tau_idDecayModeNewDMs = 0;
 
+  //add genjet
+  genjet_pt = 0;
+  genjet_eta = 0;
+  genjet_phi = 0;
+  genjet_energy = 0;
+  genjet_partonFlavour = 0;
+  genjet_hadronFlavour = 0;
+  genjet_GenHFHadronMatcher_flavour = 0;
+  genjet_GenHFHadronMatcher_origin = 0 ;
+  genjet_nBHadrons_b = 0;
+  genjet_nBHadrons_bbar = 0;
+  
   fChain->SetBranchAddress("IsData", &IsData, &b_IsData);
   fChain->SetBranchAddress("nTotal", &nTotal, &b_nTotal);
   fChain->SetBranchAddress("run", &run, &b_runNum);
@@ -843,6 +858,20 @@ void SKFlatNtuple::Init()
   fChain->SetBranchAddress("tau_IDBit", &tau_IDBit, &b_tau_IDBit);
   fChain->SetBranchAddress("tau_idDecayModeNewDMs", &tau_idDecayModeNewDMs, &b_tau_idDecayModeNewDMs);
 
+  //add genje
+  fChain->SetBranchAddress("genjet_pt", &genjet_pt, &b_genjet_pt);
+  fChain->SetBranchAddress("genjet_eta", &genjet_eta, &b_genjet_eta);
+  fChain->SetBranchAddress("genjet_phi", &genjet_phi, &b_genjet_phi);
+  fChain->SetBranchAddress("genjet_energy", &genjet_energy, &b_genjet_energy);
+  fChain->SetBranchAddress("genjet_partonFlavour", &genjet_partonFlavour, &b_genjet_partonFlavour);
+  fChain->SetBranchAddress("genjet_hadronFlavour", &genjet_hadronFlavour, &b_genjet_hadronFlavour);
+  fChain->SetBranchAddress("genjet_GenHFHadronMatcher_flavour", &genjet_GenHFHadronMatcher_flavour, &b_genjet_GenHFHadronMatcher_flavour);
+  fChain->SetBranchAddress("genjet_GenHFHadronMatcher_origin", &genjet_GenHFHadronMatcher_origin, &b_genjet_GenHFHadronMatcher_origin);
+  fChain->SetBranchAddress("genjet_nBHadrons_b", &genjet_nBHadrons_b, &b_genjet_nBHadrons_b);
+  fChain->SetBranchAddress("genjet_nBHadrons_bbar", &genjet_nBHadrons_bbar, &b_genjet_nBHadrons_bbar);
+  
+
+  
 }
 
 

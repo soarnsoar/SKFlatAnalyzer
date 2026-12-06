@@ -474,6 +474,18 @@ public :
    vector<unsigned int> *tau_IDBit;
    vector<bool>    *tau_idDecayModeNewDMs;
 
+  //add genjet
+  vector<float> *genjet_pt;
+  vector<float> *genjet_eta;
+  vector<float> *genjet_phi;
+  vector<float> *genjet_energy;
+  vector<int> *genjet_partonFlavour;
+  vector<int> *genjet_hadronFlavour;
+  vector<int> *genjet_GenHFHadronMatcher_flavour;
+  vector<int> *genjet_GenHFHadronMatcher_origin;
+  vector<int> *genjet_nBHadrons_b;
+  vector<int> *genjet_nBHadrons_bbar;
+  
    // List of branches
    TBranch        *b_IsData;   //!
    TBranch        *b_nTotal;   //!
@@ -870,6 +882,21 @@ public :
    TBranch        *b_tau_IDBit;   //!
    TBranch        *b_tau_idDecayModeNewDMs;   //!
 
+  //genjet
+  TBranch        *b_genjet_pt;
+  TBranch        *b_genjet_eta;
+  TBranch        *b_genjet_phi;
+  TBranch        *b_genjet_energy;
+  TBranch        *b_genjet_partonFlavour;
+  TBranch        *b_genjet_hadronFlavour;
+  TBranch        *b_genjet_GenHFHadronMatcher_flavour;
+  TBranch        *b_genjet_GenHFHadronMatcher_origin;
+  TBranch        *b_genjet_nBHadrons_b;
+  TBranch        *b_genjet_nBHadrons_bbar;
+  
+
+
+  
 };
 
 #endif
