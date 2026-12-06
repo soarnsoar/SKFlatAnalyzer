@@ -125,7 +125,7 @@ IsSkimTree = "SkimTree" in args.Analyzer
 if IsSkimTree:
   if args.NMax==0: args.NMax=100 ## Preventing from too heavy IO
   if args.NJobs==1: args.NJobs=0 ## NJobs=0 means NJobs->NFiles
-  if not IsTAMSA:
+  if not IsTAMSA and not IsKNU:
     print "Skimming only possible in SNU"
     exit()
 
@@ -505,6 +505,8 @@ void {2}(){{
       ## /data7/DATA/SKFlat/v949cand2_2/2017/DATA/SingleMuon/periodB/181107_231447/0000/SKFlatNtuple_2017_DATA_100.root
       ## /data7/DATA/SKFlat/v949cand2_2/2017/MC/TTTo2L2Nu_TuneCP5_13TeV-powheg-pythia8/181108_152345/0000/SKFlatNtuple_2017_MC_100.root
       skimoutdir = '/gv0/DATA/SKFlat/'+SKFlatV+'/'+args.Era+'/'
+      if IsKNU:
+        skimoutdir = '/pnfs/knu.ac.kr/data/cms/store/user/jhchoi/SKFlat/'+SKFlatV+'/'+args.Era+'/'
       if args.Outputdir!='': skimoutdir=args.Outputdir+'/'+SKFlatV+'/'+args.Era+'/'
       skimoutfilename = ""
       if IsDATA:
@@ -582,6 +584,8 @@ if args.Outputdir=="":
     FinalOutputPath += '/DATA/'
   if IsSkimTree:
     FinalOutputPath = '/gv0/DATA/SKFlat/'+SKFlatV+'/'+args.Era+'/'
+    if IsKNU:
+      FinalOutputPath = '/pnfs/knu.ac.kr/data/cms/store/user/jhchoi/SKFlat/'+SKFlatV+'/'+args.Era+'/'
 
 os.system('mkdir -p '+FinalOutputPath)
 
