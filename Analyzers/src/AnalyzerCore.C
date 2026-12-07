@@ -1779,13 +1779,13 @@ void AnalyzerCore::initializeAnalyzerTools(){
 double AnalyzerCore::MCweight(bool usesign, bool norm_1invpb) const {
 
   if(IsDATA) return 1.;
-  double weight=gen_weight;
+  double this_weight=gen_weight;
 
   //MiNNLO sample has some events with unphysically large weight
   if(MCSample.Contains("DYJets")&&MCSample.Contains("MiNNLO")){
     double maxweight=2358.0700*5.;
-    if(abs(weight)>maxweight){
-      weight=weight>0. ? maxweight : -1.0*maxweight;
+    if(abs(this_weight)>maxweight){
+      this_weight=this_weight>0. ? maxweight : -1.0*maxweight;
     }
   }
   //Sherpa sample needs weighted events
@@ -1794,15 +1794,15 @@ double AnalyzerCore::MCweight(bool usesign, bool norm_1invpb) const {
   }
 
   if(usesign){
-    if(weight>0) weight=1.0;
-    else if(weight<0) weight=-1.0;
-    else weight=0.0;
+    if(this_weight>0) this_weight=1.0;
+    else if(this_weight<0) this_weight=-1.0;
+    else this_weight=0.0;
   }
   if(norm_1invpb){
-    if(usesign) weight*=xsec/sumSign;
-    else weight*=xsec/sumW;
+    if(usesign) this_weight*=xsec/sumSign;
+    else this_weight*=xsec/sumW;
   }
-  return weight;
+  return this_weight;
 }
 
 double AnalyzerCore::GetPrefireWeight(int sys){
