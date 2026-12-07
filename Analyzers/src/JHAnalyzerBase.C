@@ -551,7 +551,7 @@ void JHAnalyzerBase::executeEvent(){
   }
 }
 void JHAnalyzerBase::SetEventBaseSysWeight(){
-  z0weight=1.; weakweight=1.;zptweight=1;topptweight=1.;
+  z0weight=1.; weakweight=1.;zptweight=1;topptweight=1.;r_bPDFsym=1.;
   if(IsDATA) return;
   //zptweight , weakweight, z0weight
   v_r_bPDFsym.assign(weight_PDF->size(), 1.);

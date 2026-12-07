@@ -19,30 +19,46 @@ void GetWeightSum_genjet::initializeAnalyzer(){
 void GetWeightSum_genjet::EventLoop(){
 }
 void GetWeightSum_genjet::TruthLoop(){
+  double weight_sign = MCweight(true,false);
 
-  double weight = 1.;
-  double weight_sign = 1.;
-  if(!IsDATA){
-    weight = MCweight(false,false);
-    weight_sign = MCweight(true,false);
-  }
 
-  AnalyzerCore::FillHist("sumW", 0, weight, 1, 0., 1.);
-  AnalyzerCore::FillHist("sumSign", 0, weight_sign, 1, 0., 1.);
-  if(!IsDATA && weight_Scale->size()>0){
-    for(int i=0,n=weight_Scale->size();i<n;i++){
-      AnalyzerCore::FillHist("sumW_Reweight", i, weight*weight_Scale->at(i), n, 0, n);
-    }
-  }
-  /// 
+  double etacut=2.4;
+  double ptcut=30;
+
+  unsigned int n_b_genjet=0;
+  unsigned int n_bbar_genjet=0;
+
   unsigned int ngenjet=genjet_pt->size();
   for(unsigned i = 0 ; i < ngenjet ; i++){
+    double this_pt=genjet_pt->at(i);
+    double this_aeta=fabs(genjet_eta->at(i));
+    if(this_pt<ptcut)continue;
+    if(this_aeta>etacut)continue;
+
+
     int nBHadrons_b=genjet_nBHadrons_b->at(i);
     int nBHadrons_bbar=genjet_nBHadrons_bbar->at(i);
-    AnalyzerCore::FillHist("nBHadrons_b__nBHadrons_bbar",nBHadrons_b,nBHadrons_bbar,
-	     weight_sign,
-	     10,0,10,
-	     10,0,10);
-  }//end genjet loop
+
+    if(nBHadrons_b==1 && nBHadrons_bbar==0) n_b_genjet+=1;
+    if(nBHadrons_b==0 && nBHadrons_bbar==1) n_bbar_genjet+=1;
+  }
+  AnalyzerCore::FillHist("n_b_genjet__n_bbar_genjet",n_b_genjet,n_bbar_genjet,
+			 weight_sign,
+			 30,0,30,
+			 30,0,30);
+
+
+  AnalyzerCore::FillHist("n_b_genjet__n_bbar_genjet__apply_r_bPDFsym",n_b_genjet,n_bbar_genjet,
+			 weight_sign*r_bPDFsym,
+			 30,0,30,
+			 30,0,30);
+
+  //r_bPDFsym
+
+  AnalyzerCore::FillHist("n_b_genjet__n_bbar_genjet__nom_weight",n_b_genjet,n_bbar_genjet,
+			 weight,
+			 30,0,30,
+			 30,0,30);
+
   
 }
