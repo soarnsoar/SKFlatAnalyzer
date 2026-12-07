@@ -53,6 +53,8 @@ void JHAnalyzerBase::initializeAnalyzer(){
 
   //jersplit->sjer
   sjer=HasFlag("sjer");
+  //
+  nojvetomap=HasFlag("nojvetomap");
   
   runSys=HasFlag("runSys");
   //runSysMom00=HasFlag("runSysMom00");
