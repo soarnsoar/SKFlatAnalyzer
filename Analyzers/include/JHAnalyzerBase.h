@@ -37,6 +37,7 @@ class JHAnalyzerBase : public AnalyzerCore {
   bool jsource;
   bool sjer;
   bool bPDFsym;
+  bool nojvetomap;
   bool runSys;
   bool runMomSys;
   bool runSysMom00;
@@ -1057,6 +1058,10 @@ class JHAnalyzerBase : public AnalyzerCore {
   double is_Valid_nom_r_bPDFsym;
   void Load_r_bPDFsym();
   bool PDFHasAlphaSvar;
+
+  //genjet suffix
+  int Get_bsign_DY1b_genjet_base();
+
 private:
   MomentumVar _CurrentSys;
   JetTagging::Parameters jtp;

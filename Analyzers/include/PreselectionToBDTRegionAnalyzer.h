@@ -40,6 +40,9 @@ public:
   void SetEventNormWeight();
 
   TString Get_xscale_suffix(double this_x);
+
+  void Addxsuffix();
+
   
   TString LepCh;
   int mu1idx,mu2idx,el1idx,el2idx;
@@ -82,6 +85,7 @@ public:
   bool apply_chargeid_corrs;
   bool addxsuffix;
   bool bsuffixall;
+  bool genjetsuffix;
   double maxMET,min_dphi_z_b,min_z_pt,max_ptzb;
 
   double x_b_all,x_g_all;

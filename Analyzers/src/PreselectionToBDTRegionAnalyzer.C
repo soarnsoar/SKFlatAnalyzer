@@ -99,7 +99,7 @@ void PreselectionToBDTRegionAnalyzer::initializeAnalyzer(){
 
   addxsuffix=HasFlag("addxsuffix");
   bsuffixall=HasFlag("bsuffixall");
-
+  genjetsuffix=HasFlag("genjetsuffix");
 
   prob_factor_test=HasFlag("prob_factor_test");
   
@@ -650,6 +650,7 @@ void PreselectionToBDTRegionAnalyzer::RunBasicZregion(){
 
   FillHistAll2("AllEvents");
 
+
   //-----basic----//
   
   if(measured_charge!=0)FillHist("AllEvents/measured_charge",measured_charge,weight,13,-6.5,6.5);
@@ -675,12 +676,14 @@ void PreselectionToBDTRegionAnalyzer::RunBasicZregion(){
   }
 
   ///---if is DYb
-  if((IsDYbplus || IsDYbminus) && !runSys){
-    FillHist("AllEvents"+suffix_rapidity_region+"/log_x_b_all",log(x_b_all),weight,80,-8,0);
-    FillHist("AllEvents/log_x_b_all",log(x_b_all),weight,80,-8,0);
-    
-    FillHist("AllEvents"+suffix_rapidity_region+"/Q",genWeight_Q,weight,200,0,200);
-    FillHist("AllEvents/Q",genWeight_Q,weight,200,0,200);      
+  if(addxsuffix||bsuffixall){
+    if((IsDYbplus || IsDYbminus) && !runSys){
+      FillHist("AllEvents"+suffix_rapidity_region+"/log_x_b_all",log(x_b_all),weight,80,-8,0);
+      FillHist("AllEvents/log_x_b_all",log(x_b_all),weight,80,-8,0);
+      
+      FillHist("AllEvents"+suffix_rapidity_region+"/Q",genWeight_Q,weight,200,0,200);
+      FillHist("AllEvents/Q",genWeight_Q,weight,200,0,200);      
+    }
   }
 
 
@@ -1023,17 +1026,51 @@ TString PreselectionToBDTRegionAnalyzer::Get_xscale_suffix(double this_x){
 }
 
 void PreselectionToBDTRegionAnalyzer::TruthLoop(){
+
+  if(!IsDATA){
+    GetPromptLepGenIdx();
+  }else{
+    return;
+  }
+  if(MCSample.Contains("QCD_bEnriched")){
+    ProcessName="QCD_bEnriched";
+  }else if(MCSample.Contains("ZZ_pythia") || MCSample.Contains("WZ_pythia") || MCSample.Contains("WW_pythia") ){
+    ProcessName="VV";
+  }else{
+    ProcessName=MCSample;
+  }
+  //---x suffix case
+  if(addxsuffix||bsuffixall){
+    Addxsuffix();
+    return;
+  }
+  //---general case
+  IsDYbplus=0;
+  IsDYbminus=0;
+
+
+  if(IsDYSample){
+    int b_genjet_sign=Get_bsign_DY1b_genjet_base();
+    TString this_bsuffix="";
+    if(b_genjet_sign==1){
+      this_bsuffix="_1bbar";
+      IsDYbplus=1;
+      IsDYbminus=0;
+    }else if(b_genjet_sign==-1){
+      this_bsuffix="_1b";
+      IsDYbplus=0;
+      IsDYbminus=1;
+    }
+    ProcessName="DY"+this_bsuffix;
+  }
+
+  
+}
+void PreselectionToBDTRegionAnalyzer::Addxsuffix(){
   //ToDo : b/bbar asym of other process, like tW?
   // Their asym will be treated as bkg
-  if(!IsDATA)GetPromptLepGenIdx();
-  TString baseProcess=MCSample;
 
-  //simplify the sample names
-  if(MCSample.Contains("QCD_bEnriched")) baseProcess="QCD_bEnriched";
-  if(MCSample.Contains("ZZ_pythia") || MCSample.Contains("WZ_pythia") || MCSample.Contains("WW_pythia") ) baseProcess="VV";
-  if(IsDYSample) baseProcess="DY";
-
-
+  
   
   TString suffix_b_xscale="";
   TString suffix_bbar_xscale="";
@@ -1051,7 +1088,7 @@ void PreselectionToBDTRegionAnalyzer::TruthLoop(){
   if(IsDATA){
     return;
   }
-  ProcessName=baseProcess;
+  //ProcessName=baseProcess;
 
 
   
@@ -1113,19 +1150,19 @@ void PreselectionToBDTRegionAnalyzer::TruthLoop(){
 
   if(bsuffixall){
     if(suffix_b!="" || suffix_bbar!=""){
-      ProcessName=baseProcess+"_"+suffix_b+suffix_bbar;
+      ProcessName+=+"_"+suffix_b+suffix_bbar;
     }
     
     if(addxsuffix){
-      ProcessName=baseProcess+suffix_b_xscale+suffix_bbar_xscale;
+      ProcessName+="_"+suffix_b_xscale+suffix_bbar_xscale;
     }
   }
   else if(IsDYbminus || IsDYbplus){
     
-    ProcessName=baseProcess+"_"+suffix_b+suffix_bbar;
+    ProcessName+="_"+suffix_b+suffix_bbar;
     
     if(addxsuffix){
-      ProcessName=baseProcess+suffix_b_xscale+suffix_bbar_xscale;
+      ProcessName+="_"+suffix_b_xscale+suffix_bbar_xscale;
     }
   }
 

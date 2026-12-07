@@ -42,6 +42,8 @@ void DiLeptonAnalyzer::initializeAnalyzer(){
   }
 
 
+
+  ///jet veto map
 }
 
 
@@ -153,7 +155,8 @@ void DiLeptonAnalyzer::RunBasicZregion(){
   }
   //----Jet---//
   v_tightlep={l1,l2};
-  v_tightjet=GetTightJet(v_tightlep,30,jetetacut,"tightLepVeto",_JETPUID);
+  v_tightjet=GetTightJet(v_tightlep,30,jetetacut,"tightLepVeto",_JETPUID,!nojvetomap);
+  //  vector<Jet> GetTightJet(const vector<Lepton> &TightLeptonCollection ,double ptmin, double etacut, TString JetID="tightLepVeto", TString _JETPUID="",bool apply_vetomap=true);
   v_bjet=GetBJet(v_tightjet);
 
   njet=v_tightjet.size();
@@ -252,6 +255,7 @@ void DiLeptonAnalyzer::FillHistAll(TString cutname){
   for( const auto& jet : v_tightjet){
     FillHist(cutname+"/pt_j",jet.Pt(),weight,200,0,200);
     FillHist(cutname+"/eta_j",jet.Eta(),weight,50,-3,3);
+    FillHist(cutname+"/phi_j",jet.Phi(),weight,70,-3.5,3.5);
     if(!runSys){
       FillHist(cutname+"/dR_j_l1",jet.DeltaR(l1),weight,40,0,4);
       FillHist(cutname+"/dR_j_l2",jet.DeltaR(l2),weight,40,0,4);
@@ -272,7 +276,7 @@ void DiLeptonAnalyzer::FillHistAll(TString cutname){
 }
 void DiLeptonAnalyzer::FillHist(TString histname, double value, double weight, int n_bin, double x_min, double x_max){
   JHAnalyzerBase::FillHist(histname,value,weight,n_bin,x_min,x_max);
-  
+  return;
   if(!runSys){
     N_1_weightmap["pu"]=GetPileUpWeight(nPileUp,0) ? 1/GetPileUpWeight(nPileUp,0) : 0;
     N_1_weightmap["prefire"]=GetPileUpWeight(nPileUp,0) ? 1/GetPileUpWeight(nPileUp,0) : 0;
