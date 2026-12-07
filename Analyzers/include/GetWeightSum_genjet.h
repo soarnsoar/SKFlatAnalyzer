@@ -1,14 +1,16 @@
 #ifndef GetWeightSum_genjet_h
 #define GetWeightSum_genjet_h
 
-#include "AnalyzerCore.h"
+#include "JHAnalyzerBase.h"
 
-class GetWeightSum_genjet : public AnalyzerCore {
+class GetWeightSum_genjet : public JHAnalyzerBase {
 
 public:
 
-  void initializeAnalyzer();
-  void executeEvent();
+  void initializeAnalyzer() override;
+  void TruthLoop() override;
+  void EventLoop() override;
+
 
 };
 
