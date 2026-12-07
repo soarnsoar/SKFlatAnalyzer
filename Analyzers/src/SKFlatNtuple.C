@@ -859,16 +859,16 @@ void SKFlatNtuple::Init()
   fChain->SetBranchAddress("tau_idDecayModeNewDMs", &tau_idDecayModeNewDMs, &b_tau_idDecayModeNewDMs);
 
   //add genje
-  fChain->SetBranchAddress("genjet_pt", &genjet_pt, &b_genjet_pt);
-  fChain->SetBranchAddress("genjet_eta", &genjet_eta, &b_genjet_eta);
-  fChain->SetBranchAddress("genjet_phi", &genjet_phi, &b_genjet_phi);
-  fChain->SetBranchAddress("genjet_energy", &genjet_energy, &b_genjet_energy);
-  fChain->SetBranchAddress("genjet_partonFlavour", &genjet_partonFlavour, &b_genjet_partonFlavour);
-  fChain->SetBranchAddress("genjet_hadronFlavour", &genjet_hadronFlavour, &b_genjet_hadronFlavour);
-  fChain->SetBranchAddress("genjet_GenHFHadronMatcher_flavour", &genjet_GenHFHadronMatcher_flavour, &b_genjet_GenHFHadronMatcher_flavour);
-  fChain->SetBranchAddress("genjet_GenHFHadronMatcher_origin", &genjet_GenHFHadronMatcher_origin, &b_genjet_GenHFHadronMatcher_origin);
-  fChain->SetBranchAddress("genjet_nBHadrons_b", &genjet_nBHadrons_b, &b_genjet_nBHadrons_b);
-  fChain->SetBranchAddress("genjet_nBHadrons_bbar", &genjet_nBHadrons_bbar, &b_genjet_nBHadrons_bbar);
+  if(fChain->GetBranch("genjet_pt")) fChain->SetBranchAddress("genjet_pt", &genjet_pt, &b_genjet_pt);
+  if(fChain->GetBranch("genjet_eta")) fChain->SetBranchAddress("genjet_eta", &genjet_eta, &b_genjet_eta);
+  if(fChain->GetBranch("genjet_phi")) fChain->SetBranchAddress("genjet_phi", &genjet_phi, &b_genjet_phi);
+  if(fChain->GetBranch("genjet_energy")) fChain->SetBranchAddress("genjet_energy", &genjet_energy, &b_genjet_energy);
+  if(fChain->GetBranch("genjet_partonFlavour")) fChain->SetBranchAddress("genjet_partonFlavour", &genjet_partonFlavour, &b_genjet_partonFlavour);
+  if(fChain->GetBranch("genjet_hadronFlavour")) fChain->SetBranchAddress("genjet_hadronFlavour", &genjet_hadronFlavour, &b_genjet_hadronFlavour);
+  if(fChain->GetBranch("genjet_GenHFHadronMatcher_flavour")) fChain->SetBranchAddress("genjet_GenHFHadronMatcher_flavour", &genjet_GenHFHadronMatcher_flavour, &b_genjet_GenHFHadronMatcher_flavour);
+  if(fChain->GetBranch("genjet_GenHFHadronMatcher_origin"))fChain->SetBranchAddress("genjet_GenHFHadronMatcher_origin", &genjet_GenHFHadronMatcher_origin, &b_genjet_GenHFHadronMatcher_origin);
+  if(fChain->GetBranch("genjet_nBHadrons_b")) fChain->SetBranchAddress("genjet_nBHadrons_b", &genjet_nBHadrons_b, &b_genjet_nBHadrons_b);
+  if(fChain->GetBranch("genjet_nBHadrons_bbar")) fChain->SetBranchAddress("genjet_nBHadrons_bbar", &genjet_nBHadrons_bbar, &b_genjet_nBHadrons_bbar);
   
 
   
