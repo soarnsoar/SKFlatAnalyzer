@@ -371,7 +371,7 @@ void JHAnalyzerBase::executeEvent(){
   //EvtToTest= (event==5721707 || event==20757 || event==9019092 || event==6568447 || event==294056 || event==15412219 || event==5574457);
   //EvtToTest=(event==25837934);
   //if(!EvtToTest) return;
-  if(!PassMETFilter()) return;
+
   SetEventBaseSysWeight();//this should be done first due to gen info for rochcorr
   InitAllObjects();
   ev=GetEvent();
@@ -390,7 +390,7 @@ void JHAnalyzerBase::executeEvent(){
   TruthLoop();
   
 
-    
+  if(!PassMETFilter()) return;    
   //muonscale00event=0;
   //electronscale00event=0;
   //nominalevent=1;
