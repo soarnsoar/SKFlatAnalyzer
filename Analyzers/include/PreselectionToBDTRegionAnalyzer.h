@@ -105,6 +105,8 @@ public:
 
   //flag for this ana
   bool prob_factor_test;
+  //dytt
+  bool IsDYTauTau;
 };
 
 

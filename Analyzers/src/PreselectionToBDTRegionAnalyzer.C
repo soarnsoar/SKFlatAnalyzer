@@ -36,6 +36,9 @@ void PreselectionToBDTRegionAnalyzer::initializeAnalyzer(){
   JHAnalyzerBase::SetupDiLeptonChannel();
   IsDYSample=false;
   if(MCSample.Contains("DYJets")||MCSample.Contains("ZToEE")||MCSample.Contains("ZToMuMu")||MCSample.Contains(TRegexp("DY[0-9]Jets"))) IsDYSample=true;
+  if(IsDYSample){
+    IsDYTauTau=MCSample.Contains("TauTau");
+  }
   cout << "[IsDYSample]=" << IsDYSample << endl;
 
   if(HasFlag("jetpuid_tight")){
@@ -1049,7 +1052,7 @@ void PreselectionToBDTRegionAnalyzer::TruthLoop(){
   IsDYbminus=0;
 
 
-  if(IsDYSample){
+  if(IsDYSample && !IsDYTauTau){
     int b_genjet_sign=Get_bsign_DY1b_genjet_base();
     TString this_bsuffix="";
     if(b_genjet_sign==1){
