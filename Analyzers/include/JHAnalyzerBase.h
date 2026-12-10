@@ -187,7 +187,12 @@ class JHAnalyzerBase : public AnalyzerCore {
   void FillHistChargeIDEff(TString histname, double value, double this_weight, int n_bin, double *xbins);
 
   void FillHistChargeAcc(TString histname, double value, double this_weight, int n_bin, double x_min, double x_max);
-  void FillHistChargeAcc(TString histname, double value, double this_weight, int n_bin, double *xbins);  
+  void FillHistChargeAcc(TString histname, double value, double this_weight, int n_bin, double *xbins);
+
+  void FillHistOtherFlavChargeDet(TString histname, double value, double this_weight, int n_bin, double x_min, double x_max);
+  void FillHistOtherFlavChargeDet(TString histname, double value, double this_weight, int n_bin, double *xbins);  
+
+
   
   void FillHistZptWeight(TString histname, double value, double this_weight, int n_bin, double x_min, double x_max);
   void FillHistZptWeight(TString histname, double value, double this_weight, int n_bin, double *xbins);
@@ -1045,6 +1050,12 @@ class JHAnalyzerBase : public AnalyzerCore {
   int nbin_muHacc,nbin_muLacc,nbin_eHacc,nbin_eLacc,nbin_jHacc,nbin_jOthersacc;
   vector<int> v_nbin_acc;
 
+  //bchargeid acc variation of other flavour
+  std::map<int, std::vector<double>> r_otherflav_charge_Pplus_Up;
+  //index = flav,bchargeid
+  std::map<int, std::vector<double>> r_otherflav_charge_Pplus_Down;
+  //flav=0 : gluon/others // flav==1 : light plus // flav==-1 : light minus //flav==4 : cplus //flav==-4:cminus
+
   
   ///----mOverPt Properties
   void FillHist_nPV_VS_mOverPt(TString _cutname,double _nPV, const Jet& thisJet);
@@ -1065,6 +1076,13 @@ class JHAnalyzerBase : public AnalyzerCore {
 
   //genjet suffix
   int Get_bsign_DY1b_genjet_base();
+
+
+  //other flav
+  void ChargeDetOtherFlavour(const Jet& thisJet, int thisChargeID, int measured_charge);
+  double GetPplusMC(int flav_cat_int,int thisChargeID);
+  void ReadOtherFlavourPplus();
+  vector<TH1D*> v_h_Pplus; //index=id 
 
 private:
   MomentumVar _CurrentSys;

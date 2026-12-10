@@ -559,6 +559,16 @@ void JHAnalyzerBase::SetEventBaseSysWeight(){
   //zptweight , weakweight, z0weight
   v_r_bPDFsym.assign(weight_PDF->size(), 1.);
   v_r_bPDFsym_AlphaS.assign(weight_AlphaS->size(), 1.);
+
+
+  //other flav's charge det
+  for(int flav : {-4, -1, 0, 1, 4}){
+    r_otherflav_charge_Pplus_Up[flav].assign(6, 1.0);
+    r_otherflav_charge_Pplus_Down[flav].assign(6, 1.0);
+  }
+
+
+
   if(bPDFsym) Load_r_bPDFsym();
 
   lhes=GetLHEs();
@@ -1347,6 +1357,29 @@ void JHAnalyzerBase::FillHistChargeAcc(TString histname, double value, double th
 
 
 
+void JHAnalyzerBase::FillHistOtherFlavChargeDet(TString histname, double value, double this_weight, int n_bin, double x_min, double x_max){
+
+  for(int flav : {-4, -1, 0, 1, 4}){
+    for (int ibchargeid = 0; ibchargeid < n_bChargeID; ++ibchargeid) {
+      FillHistUp("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_bin"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_Up[flav][ibchargeid],  n_bin,x_min,x_max);
+      FillHistDown("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_bin"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_Down[flav][ibchargeid],  n_bin,x_min,x_max);
+    }//[end]ibchargeid loop
+  }//[end]flav 
+}
+
+
+void JHAnalyzerBase::FillHistOtherFlavChargeDet(TString histname, double value, double this_weight, int n_bin, double *xbins){
+  //---n_bin,xbins
+    for(int flav : {-4, -1, 0, 1, 4}){
+    for (int ibchargeid = 0; ibchargeid < n_bChargeID; ++ibchargeid) {
+      FillHistUp("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_bin"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_Up[flav][ibchargeid],  n_bin,xbins);
+      FillHistDown("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_bin"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_Down[flav][ibchargeid],  n_bin,xbins);
+    }//[end]ibchargeid loop
+  }//[end]flav 
+}
+
+
+
 //----EffTool----//
 void JHAnalyzerBase::FillHistElectronID(TString histname, double value, double this_weight, int n_bin, double x_min, double x_max){
   //ElectronID weight//
@@ -1523,7 +1556,6 @@ void JHAnalyzerBase::FillHistWeightBase(TString histname,double value,double thi
   if(IsDATA) return;
   if(!runSys) return;
   //if(scale00test) return;
-  //if(scale00test) return;
   //-PU
   FillHistPUSys(histname,value,this_weight,n_bin,x_min,x_max);
   if(pusysonly) return;
@@ -1537,7 +1569,10 @@ void JHAnalyzerBase::FillHistWeightBase(TString histname,double value,double thi
   //btag charge asym factor
   if(mcCorr->use_dasym) FillHistBtagChargeAsym(histname,value,this_weight,n_bin,x_min,x_max);
   if(Is_bChargeIDEffOn) FillHistChargeIDEff(histname,value,this_weight,n_bin,x_min,x_max);
-  if(Is_bChargeAccOn) FillHistChargeAcc(histname,value,this_weight,n_bin,x_min,x_max);
+  if(Is_bChargeAccOn){
+    FillHistChargeAcc(histname,value,this_weight,n_bin,x_min,x_max);
+    FillHistOtherFlavChargeDet(histname,value,this_weight,n_bin,x_min,x_max);
+  }
   //zptweight
   FillHistZptWeight(histname,value,this_weight,n_bin,x_min,x_max);
   //jetpuid
@@ -1591,8 +1626,11 @@ void JHAnalyzerBase::FillHistWeightBase(TString histname,double value,double thi
   FillHistBtag(histname,value,this_weight,n_bin,xbins);
   //btag charge asym factor
   if(mcCorr->use_dasym) FillHistBtagChargeAsym(histname,value,this_weight,n_bin,xbins);
-  //bChargeID
   if(Is_bChargeIDEffOn) FillHistChargeIDEff(histname,value,this_weight,n_bin,xbins);
+  if(Is_bChargeAccOn){
+    FillHistChargeAcc(histname,value,this_weight,n_bin,xbins);
+    FillHistOtherFlavChargeDet(histname,value,this_weight,n_bin,xbins);
+  }  
   //zptweight
   FillHistZptWeight(histname,value,this_weight,n_bin,xbins);
   //jetpuid
@@ -6673,6 +6711,24 @@ int JHAnalyzerBase::getSysDir(const std::string& s) {
     return -1;
 }
 
+void JHAnalyzerBase::ReadOtherFlavourPplus(){
+  TString datapath=getenv("DATA_DIR");
+  ///data6/Users/jhchoi/SKFlatAnalyzers/test/ForTMVA/SKFlatAnalyzer/data/Run2UltraLegacy_v3/2018/bChargeID_OtherFlav/2018_bchargeid0_Pplus.root
+  //v_h_Pplus
+  
+  for(int i = 0 ; i < 6 ; i ++){
+    v_h_Pplus.push_back(nullptr);
+    TString ppluspath=datapath+"/"+DataEra+"/bChargeID_OtherFlav/"+DataEra+"_bchargeid"+std::to_string(i)+"_Pplus.root";
+    TFile *tfile_pplus=TFile::Open(ppluspath);
+    TH1D* htmp=(TH1D*)tfile_pplus->Get("h_Pplus");
+    v_h_Pplus[i]=(TH1D*)htmp->Clone();
+    v_h_Pplus[i]->SetDirectory(0);
+    tfile_pplus->Close();
+    delete tfile_pplus;
+  }
+  
+}
+
 void JHAnalyzerBase::Read_bChargeID_SF(bool readsltonly){
   //----SLT----//
   TString datapath=getenv("DATA_DIR");
@@ -7013,7 +7069,7 @@ void JHAnalyzerBase::Setup_bChargeAcc(TString _bchargeacc_mc_filename){
   Is_bChargeAccOn=true;
   DefineChargeIDBinning();
   Read_bChargeAcc_SF();
-
+  ReadOtherFlavourPplus();
 
 
 
@@ -10129,13 +10185,90 @@ pair<int,int> JHAnalyzerBase::GetMeasuredChargeAndID( Jet& thisJet, bool ApplyAc
   
 }
 
+double JHAnalyzerBase::GetPplusMC(int flav_cat_int,int thisChargeID){
+  TH1D* h = v_h_Pplus.at(thisChargeID);
+  int bin = h->GetXaxis()->FindBin(flav_cat_int);
+  return h->GetBinContent(bin);
+
+}
+
+void JHAnalyzerBase::ChargeDetOtherFlavour(const Jet& thisJet, int thisChargeID, int measured_charge){
+  int this_hadronFlavour=thisJet.hadronFlavour();
+  int this_partonFlavour=thisJet.partonFlavour();
+  int flav_cat_int=-1;
+  TString flav_cat="";
+  if(abs(this_partonFlavour)==4 && this_hadronFlavour==4){//genuine c
+							  
+    if(this_partonFlavour>0){
+      flav_cat="cplus";
+      flav_cat_int=4;
+    }else{
+      flav_cat="cminus";
+      flav_cat_int=-4;
+    }
+  }else if(this_hadronFlavour==0 && abs(this_partonFlavour)>=1 && abs(this_partonFlavour)<=3){//genuine l
+											      
+    if(abs(this_partonFlavour) ==1 || abs(this_partonFlavour)==3){//d or s
+								  
+      if(this_partonFlavour>0){
+	flav_cat="lminus";
+	flav_cat_int=-1;
+      }else{
+          flav_cat="lplus";
+          flav_cat_int=+1;
+      }
+    }else{//u quark
+      
+      if(this_partonFlavour>0){
+	flav_cat="lplus";
+	flav_cat_int=1;
+      }else{
+	flav_cat="lminus";
+	flav_cat_int=-1;
+      }
+    }
+  }else{//other cases -> gluon or flavour matching failed
+    
+    flav_cat="gORothers";
+    flav_cat_int=0;
+  }
+
+  //PplusMC[flav_cat_int][thisChargeID]
+  double this_PplusMC=GetPplusMC(flav_cat_int,thisChargeID);
+  double this_r_Up=1., this_r_Down=1.;
+  if(measured_charge>0){
+    if(this_PplusMC*1.5 <1) this_r_Up=1.5;
+    else this_r_Up=1/this_PplusMC;
+    this_r_Down=0.5;
+  }else if(measured_charge<0){//measured as -
+    double this_PminusMC = 1-this_PplusMC;
+    double this_PminusMCUp= 1-this_PplusMC*1.5;
+    if(this_PminusMCUp<=0) this_r_Up=0.;
+    else this_r_Up=this_PminusMCUp/this_PminusMC;
+
+    double this_PminusMCDown= 1-this_PplusMC*0.5;
+    this_r_Down=this_PminusMCDown/this_PminusMC;
+    
+  }
+  r_otherflav_charge_Pplus_Up[flav_cat_int][thisChargeID] *= this_r_Up;
+  r_otherflav_charge_Pplus_Down[flav_cat_int][thisChargeID] *= this_r_Down;
+}
+
 double JHAnalyzerBase::GetChargeAccCorr(const Jet& thisJet, int thisChargeID, int measured_charge){
   if(IsDATA) return 1.;
-  int this_partonFlavour=thisJet.partonFlavour();
-  if(abs(this_partonFlavour)!=5) return 1.;
-  if(thisJet.hadronFlavour()!=5) return 1.;
   if(HasPromptLepWithinJet(thisJet)) return 1.;
   if(measured_charge==0) return 1.;
+  int this_partonFlavour=thisJet.partonFlavour();
+  if(abs(this_partonFlavour)!=5){
+    //void JHAnalyzerBase::ChargeDetOtherFlavour(const Jet& thisJet, int thisChargeID, int measured_charge){
+
+    ChargeDetOtherFlavour(thisJet,thisChargeID,measured_charge);
+    return 1.;
+  }
+  if(thisJet.hadronFlavour()!=5){
+    ChargeDetOtherFlavour(thisJet,thisChargeID,measured_charge);
+    return 1.;  
+  }
   bool IsMeasuredCorrectly=false;
   if(this_partonFlavour *measured_charge <0 ) IsMeasuredCorrectly = true;
   JetOrigin thisJetOrigin= (this_partonFlavour < 0) ? k_bplus : k_bminus;
