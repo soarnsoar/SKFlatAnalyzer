@@ -64,6 +64,9 @@ class JHAnalyzerBase : public AnalyzerCore {
   bool measure_bchargeacc=false;
   bool measure_bchargeacc_test=false;
   bool measure_bchargeacc_testlep=false;
+
+  bool measure_bchargeacc_otherflav=false;
+  
   bool jetlepveto;
   TString jetidtight;
 
@@ -905,6 +908,7 @@ class JHAnalyzerBase : public AnalyzerCore {
   void MeasureMC_bChargeAcc_test(vector<Jet> vJets);
   void MeasureMC_bChargeAcc_testlep(vector<Jet> vJets);
   void MeasureMC_bChargeAcc_OLD(vector<Jet> vJets);
+  void MeasureMC_ChargeAssignOthers(vector<Jet> vJets );
   //void JHAnalyzerBase::MeasureMC_bChargeAcc(vector<Jet> vJets )
   vector<int> Count_SLT(Jet& this_Jet);
   vector<int> Count_SLT_test_v2(Jet& this_Jet);

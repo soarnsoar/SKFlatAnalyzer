@@ -92,6 +92,7 @@ void PreselectionAnalyzer::initializeAnalyzer(){
   bdtopt_jetfin=HasFlag("bdtopt_jetfin");
   doxrange=HasFlag("doxrange");
   xrangetree=HasFlag("xrangetree");
+  //xrangetree_truth=HasFlag("xrangetree_truth");
   bdtcut=HasFlag("bdtcut");//applying bdtcut
   addcharm=HasFlag("addcharm");
   addud=HasFlag("addud");
@@ -109,8 +110,30 @@ void PreselectionAnalyzer::initializeAnalyzer(){
     
     jhchoi_newtree->Branch("x_b",&x_b);
     jhchoi_newtree->Branch("x_g",&x_g);
-  }
 
+    jhchoi_newtree2=new TTree("lhe","lhe");
+    jhchoi_newtree2->Branch("weight",&weight);
+    jhchoi_newtree2->Branch("true_b_pt",&true_b_pt);
+    jhchoi_newtree2->Branch("true_b_eta",&true_b_eta);
+    jhchoi_newtree2->Branch("true_b_y",&true_b_y);
+    jhchoi_newtree2->Branch("true_z_eta",&true_z_eta);
+    jhchoi_newtree2->Branch("true_z_y",&true_z_y);
+    jhchoi_newtree2->Branch("true_zb_y",&true_zb_y);
+    jhchoi_newtree2->Branch("true_zb_m",&true_zb_m);
+
+    jhchoi_newtree2->Branch("true_l1_pt",&true_l1_pt);
+    jhchoi_newtree2->Branch("true_l2_pt",&true_l2_pt);
+    jhchoi_newtree2->Branch("true_l1_eta",&true_l1_eta);
+    jhchoi_newtree2->Branch("true_l2_eta",&true_l2_eta);
+
+
+
+    
+    jhchoi_newtree2->Branch("x_b",&x_b);
+    jhchoi_newtree2->Branch("x_g",&x_g);
+    
+  }
+  
   
   ///----For KinCut Optimization---//
   if(!runSys && kincutopt){
@@ -1294,6 +1317,18 @@ void PreselectionAnalyzer::TruthLoop(){
   x_g=100;
   suffix_true_nb="";
 
+  true_b_pt=0;
+  true_b_eta=0;
+  true_b_y=0;
+  true_z_eta=0;
+  true_z_y=0;
+  true_zb_y=0;
+  true_zb_m=0;
+  true_l1_pt=0;
+  true_l2_pt=0;
+  true_l1_eta=0;
+  true_l2_eta=0;
+  
   //---IsDYSample
   if(IsDATA){
     i_proc=0; // data
@@ -1310,7 +1345,9 @@ void PreselectionAnalyzer::TruthLoop(){
   int idx_lhe_b=-1;
   int pid_b=0;
 
-
+  int idx_l1=-1;
+  int idx_l2=-1;
+  
   
   unsigned int lhesize=lhes.size();
   for(unsigned int i = 0 ; i < lhesize; i++){
@@ -1328,10 +1365,32 @@ void PreselectionAnalyzer::TruthLoop(){
       idx_lhe_b=i;
       pid_b=-5;
     }
-
+    if(abs(pid) == 11 || abs(pid) == 13){
+      if(status==1){
+	if(pid > 0 ) idx_l1=i;
+	else idx_l2=i;
+      }
+    }
   }
 
+
+  
   if(nb+nbbar==1) {
+    true_b_pt=lhes[idx_lhe_b].Pt();
+    true_b_eta=lhes[idx_lhe_b].Eta();
+    true_b_y=lhes[idx_lhe_b].Rapidity();
+    //idx_l1,idx_l2
+    true_z_eta=(lhes[idx_l1]+lhes[idx_l2]).Eta();
+    true_z_y=(lhes[idx_l1]+lhes[idx_l2]).Rapidity();
+    //
+    true_zb_y=(lhes[idx_l1]+lhes[idx_l2]+lhes[idx_lhe_b]).Rapidity();
+    true_zb_m=(lhes[idx_l1]+lhes[idx_l2]+lhes[idx_lhe_b]).M();
+    //
+    true_l1_pt=lhes[idx_l1].Pt();
+    true_l2_pt=lhes[idx_l2].Pt();
+    true_l1_eta=lhes[idx_l1].Eta();
+    true_l2_eta=lhes[idx_l2].Eta();
+    
     if(nb==1)suffix_true_nb="_b"; //dy+b
     if(nbbar==1)suffix_true_nb="_bbar";
     i_proc=1;
@@ -1350,7 +1409,11 @@ void PreselectionAnalyzer::TruthLoop(){
       x_g=genWeight_X1;
       
     }
-   
+    if(xrangetree){
+      weight=MCweight();
+      jhchoi_newtree2->Fill();
+      
+    }
   }//end of DYb
   else{
     suffix_true_nb="_others"; //dy others

@@ -104,6 +104,8 @@ void PreselectionToBDTRegionAnalyzer::initializeAnalyzer(){
   bsuffixall=HasFlag("bsuffixall");
   genjetsuffix=HasFlag("genjetsuffix");
 
+  flavourcheck=HasFlag("flavourcheck");
+
   prob_factor_test=HasFlag("prob_factor_test");
   
   //charge
@@ -177,7 +179,7 @@ void PreselectionToBDTRegionAnalyzer::initializeAnalyzer(){
     apply_chargeid_eff_corr=1;
     apply_chargeid_acc_corr=1;
   }
-  if(apply_chargeid_eff_corr || measure_bchargeacc){
+  if(apply_chargeid_eff_corr || measure_bchargeacc ||measure_bchargeacc_otherflav){
     cout << "apply_chargeid_eff_corr!!" << endl;
     TString bCahrgeEffFileName="PreselectionToBDTRegionAnalyzer_HADDED.root";
     if(IsDYSample) bCahrgeEffFileName="PreselectionToBDTRegionAnalyzer_DY_HADDED.root";
@@ -187,7 +189,7 @@ void PreselectionToBDTRegionAnalyzer::initializeAnalyzer(){
 
 
   
-  if(apply_chargeid_acc_corr){
+  if(apply_chargeid_acc_corr || measure_bchargeacc_otherflav){
     cout << "apply_chargeid_acc_corr!!" << endl;
     TString bCahrgeAccFileName="PreselectionToBDTRegionAnalyzer_HADDED.root";
     if(IsDYSample) bCahrgeAccFileName="PreselectionToBDTRegionAnalyzer_DY_HADDED.root";
@@ -358,7 +360,10 @@ void PreselectionToBDTRegionAnalyzer::RunBasicZregion(){
     MeasureMC_bChargeAcc(v_bjet);
     return;
   }
-
+  if(measure_bchargeacc_otherflav){
+    MeasureMC_ChargeAssignOthers(v_bjet);
+    return;
+  }
   
   
   bjet_y=v_bjet[0].Rapidity();
@@ -388,8 +393,15 @@ void PreselectionToBDTRegionAnalyzer::RunBasicZregion(){
   }
   suffix_rapidity_region="__"+suffix_rapidity_region;
 
-  //addxsuffix
-  //------
+  //----Def of Flavour
+  if(flavourcheck && !runSys ){
+    AnalyzerCore::FillHist("partonFlavour__hadronFlavour",v_bjet[0].partonFlavour(),v_bjet[0].hadronFlavour(),
+			   weight,
+			   28,-6,22,
+			   10,0,10);
+    return;
+    
+  }
 
 
   v_muonscore.clear();

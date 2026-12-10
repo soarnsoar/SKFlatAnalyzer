@@ -85,7 +85,7 @@ public:
 
   bool nokincut,allbjet,dy1bonly,nody1b;
   
-  bool doxrange,xrangetree;
+  bool doxrange,xrangetree;    
   bool bdtcut;
   bool addcharm, addud;
 
@@ -93,6 +93,7 @@ public:
 
   double x_b,x_g;
   double bjet_y,bjet_eta,z_eta,z_y,zbjet_y,zbjet_m;
+  double true_b_pt,true_b_eta,true_b_y,true_z_eta,true_z_y,true_zb_y,true_zb_m,true_l1_eta,true_l2_eta,true_l1_pt,true_l2_pt;
   vector<pair<double,double>> m_score_region;
   vector<pair<double,double>> e_score_region;
   vector<pair<double,double>> j_score_region; 

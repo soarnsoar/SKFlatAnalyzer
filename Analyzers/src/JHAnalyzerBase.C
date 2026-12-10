@@ -85,6 +85,9 @@ void JHAnalyzerBase::initializeAnalyzer(){
   measure_bchargeacc=HasFlag("measure_bchargeacc");
   measure_bchargeacc_test=HasFlag("measure_bchargeacc_test");
   measure_bchargeacc_testlep=HasFlag("measure_bchargeacc_testlep");
+
+  measure_bchargeacc_otherflav=HasFlag("measure_bchargeacc_otherflav");
+
   moverpt_pu_test=HasFlag("moverpt_pu_test");
   UsePfMET=HasFlag("pfmet");
   if(UsePfMET){
@@ -9065,6 +9068,111 @@ void JHAnalyzerBase::MeasureMC_bChargeAcc_testlep(vector<Jet> vJets ){
 
 
 
+void JHAnalyzerBase::MeasureMC_ChargeAssignOthers(vector<Jet> vJets ){
+  TString weight_sign_str= weight > 0 ? "_POS" : "_NEG";
+
+  for(auto& this_jet : vJets){
+    if(fabs(this_jet.partonFlavour())==5 && this_jet.hadronFlavour()==5) continue; // bplus bminus cases
+
+    bool HasPromptLep=false;
+    for(int ig=0; ig<v_genlepidx.size();ig++){
+      int this_genidx=v_genlepidx[ig];
+      if(this_jet.DeltaR(gens[this_genidx])<0.4){
+        HasPromptLep=true;
+        break;
+      }
+    }
+    if(HasPromptLep) continue;
+
+    //TString flav= std::to_string(this_jet.partonFlavour());
+    int flav= this_jet.partonFlavour();
+    TString flav_cat="";
+    int flav_cat_int=0;
+    int this_partonFlavour=this_jet.partonFlavour();
+    int this_hadronFlavour=this_jet.hadronFlavour();
+    if(abs(this_partonFlavour)==4 && this_hadronFlavour==4){//genuine c
+      if(this_partonFlavour>0){
+	flav_cat="cplus";
+	flav_cat_int=4;
+      }else{
+	flav_cat="cminus";
+	flav_cat_int=-4;
+      }
+    }else if(this_hadronFlavour==0 && abs(this_partonFlavour)>=1 && abs(this_partonFlavour)<=3){//genuine l
+      if(abs(this_partonFlavour) ==1 || abs(this_partonFlavour)==3){//d or s
+	if(this_partonFlavour>0){
+	  flav_cat="lminus";
+	  flav_cat_int=-1;
+	}else{
+	  flav_cat="lplus";
+	  flav_cat_int=+1;
+	}
+      }else{//u quark
+	if(this_partonFlavour>0){
+	  flav_cat="lplus";
+	  flav_cat_int=1;
+	}else{
+	  flav_cat="lminus";
+	  flav_cat_int=-1;
+	}
+      }
+    }else{//other cases -> gluon or flavour matching failed
+      flav_cat="gORothers";
+      flav_cat_int=0;
+    }
+    
+    std::vector<int> v_nSLT=Count_SLT(this_jet);
+    int n_muH=v_nSLT[0];
+    int n_muL=v_nSLT[1];
+    int n_eH=v_nSLT[2];
+    int n_eL=v_nSLT[3];
+    int measured_charge=v_nSLT[4];
+
+    int thisChargeID=-1;
+    
+    if(n_muH==1 && n_muL==0 && n_eH==0 && n_eL==0){
+      thisChargeID=0;
+    }
+    else if(n_muH==0 && n_muL==1 && n_eH==0 && n_eL==0){
+      thisChargeID=1;
+    }
+    else if(n_muH==0 && n_muL==0 && n_eH==1 && n_eL==0){
+      thisChargeID=2;
+    }
+    else if(n_muH==0 && n_muL==0 && n_eH==0 && n_eL==1){
+      thisChargeID=3;
+    }
+    else if(n_muH==0 && n_muL==0 && n_eH==0 && n_eL==0){//jH or jOthers
+      SetJetChargeScore(this_jet);
+      double jetscore=GetJetChargeScore();
+      double jetcharge_float=this_jet.Charge();
+      measured_charge=(jetcharge_float>0) ? +1 : (jetcharge_float < 0) ? -1 : 0;
+      int jetcharge_coeff=GetJetChargeScoreCoeff();
+      thisChargeID = (jetcharge_coeff==1) ? 4 : 5;
+    }
+    else{
+      measured_charge=0;
+    }
+    if(thisChargeID>-1 && measured_charge!=0){
+      AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_chargeid"+std::to_string(thisChargeID)+"_denom",                 flav, weight, 28, -6,22);
+      AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_chargeid"+std::to_string(thisChargeID)+"_denom"+weight_sign_str, flav, weight, 28,-6,22);
+
+      AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_denom",                 flav_cat_int, weight, 9, -4.5,4.5);
+      AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_denom"+weight_sign_str, flav_cat_int, weight, 9,-4.5,4.5);
+      
+      if(measured_charge>0){
+	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_chargeid"+std::to_string(thisChargeID)+"_num",                 flav, weight, 28,-6,22);
+	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_chargeid"+std::to_string(thisChargeID)+"_num"+weight_sign_str, flav, weight, 28,-6,22);
+	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_num",                 flav_cat_int, weight, 9, -4.5,4.5);
+	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_num"+weight_sign_str, flav_cat_int, weight, 9,-4.5,4.5);
+      }
+    }
+
+    
+  }
+
+
+}
 
 
 void JHAnalyzerBase::MeasureMC_bChargeAcc(vector<Jet> vJets ){

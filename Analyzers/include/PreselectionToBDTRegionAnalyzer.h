@@ -86,6 +86,7 @@ public:
   bool addxsuffix;
   bool bsuffixall;
   bool genjetsuffix;
+  bool flavourcheck;
   double maxMET,min_dphi_z_b,min_z_pt,max_ptzb;
 
   double x_b_all,x_g_all;
