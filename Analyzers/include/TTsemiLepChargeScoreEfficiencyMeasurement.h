@@ -142,6 +142,8 @@ public:
   bool apply_bchargeideff;
   bool apply_sltideff;
   bool apply_bchargeeff_TT;
+  //
+  bool ptcorrel;
   TString JETPUID="";
   //bool TurnOnFillHist;
 
@@ -174,8 +176,9 @@ public:
   bool mOverPtOnly;
   bool mOverPtBinStudy;
   
-  
-  
+  void BinCorrelStudy();
+  int GetCutIdx_Pt(const Jet& _this_jet);
+  int GetCutIdx_mOverPt(const Jet& _this_jet);
 };
 
 

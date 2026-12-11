@@ -97,6 +97,8 @@ void TTsemiLepChargeScoreEfficiencyMeasurement::initializeAnalyzer(){
     //Setup_bChargeIDEff("TTsemiLepChargeScoreEfficiencyMeasurement_"+MCSample+".root",true);
     Setup_bChargeIDEff("TTsemiLepChargeScoreEfficiencyMeasurement_HADDED.root",true);
   }
+
+  ptcorrel=HasFlag("ptcorrel");//pt bin correl study
   
   InitJetAssigenChi2Fitter();
 
@@ -352,14 +354,210 @@ void TTsemiLepChargeScoreEfficiencyMeasurement::Run(){
     MeasureMC_bChargeIDEff_test({v_tightjet[iblep],v_tightjet[ibhad]},false);
     return;
   }
-  
+  //  cut_suffix_muH= "__"+GetCutSuffix_muH(v_tightjet[bjetidx]);
+  if(ptcorrel){
+ 
+    BinCorrelStudy();
+    return;
+  }
   RunBJet("bJetLeptonicSide",iblep,-1,Tlep_cand);
   RunBJet("bJetHadronicSide",ibhad,-1,Thad_cand);
 
 
 }
 
+void TTsemiLepChargeScoreEfficiencyMeasurement::BinCorrelStudy(){
+  if(HasPromptLepWithinJet(v_tightjet[iblep])) return;
+  if(HasPromptLepWithinJet(v_tightjet[ibhad])) return;
+  
+  
+  vector<int> lepside_nSLT=Count_SLT(v_tightjet[iblep]);
+  if(lepside_nSLT[0]>0) return;
+  if(lepside_nSLT[1]>0) return;
+  if(lepside_nSLT[2]>0) return;
+  if(lepside_nSLT[3]>0) return;
+  int lepside_partonFlavour=v_tightjet[iblep].partonFlavour();
+  int lepside_hadronFlavour=v_tightjet[iblep].hadronFlavour();
 
+  if(abs(lepside_partonFlavour)!=5) return;
+  if(lepside_hadronFlavour!=5)return;
+  
+  vector<int> hadside_nSLT=Count_SLT(v_tightjet[ibhad]);
+  if(hadside_nSLT[0]>0) return;
+  if(hadside_nSLT[1]>0) return;
+  if(hadside_nSLT[2]>0) return;
+  if(hadside_nSLT[3]>0) return;
+  int hadside_partonFlavour=v_tightjet[ibhad].partonFlavour();
+  int hadside_hadronFlavour=v_tightjet[ibhad].hadronFlavour();
+
+  if(abs(hadside_partonFlavour)!=5) return;
+  if(hadside_hadronFlavour!=5)return;//
+
+
+  //pass or fail jH
+  SetJetChargeScore(v_tightjet[iblep]);
+  double lepside_jetscore=GetJetChargeScore();
+  int lepside_jetcharge_coeff=GetJetChargeScoreCoeff();
+  bool lepside_pass= (lepside_jetcharge_coeff==1);
+  
+  SetJetChargeScore(v_tightjet[ibhad]);
+  double hadside_jetscore=GetJetChargeScore();
+  int hadside_jetcharge_coeff=GetJetChargeScoreCoeff();
+  bool hadside_pass= (hadside_jetcharge_coeff==1);
+
+
+  
+  //    int i_jH=GetBinIndex_jHEff(this_Pt,this_mOverPt);
+  double lepside_pt=v_tightjet[iblep].Pt();
+  double lepside_m=v_tightjet[iblep].M();
+  double lepside_mOverPt=lepside_m/lepside_pt;
+  int lepside_ibin=GetBinIndex_jHEff(lepside_pt,lepside_mOverPt);
+  
+  double hadside_pt=v_tightjet[ibhad].Pt();
+  double hadside_m=v_tightjet[ibhad].M();
+  double hadside_mOverPt=hadside_m/hadside_pt;
+  int hadside_ibin=GetBinIndex_jHEff(hadside_pt,hadside_mOverPt);
+  int jH_nbins=CountNBins_bChargeIDEff_jH();
+
+  int j1bin = lepside_ibin<=hadside_ibin ? lepside_ibin : hadside_ibin;
+  int j2bin = lepside_ibin>hadside_ibin ? lepside_ibin : hadside_ibin;//
+  AnalyzerCore::FillHist("j1bin__j2bin",j1bin,j2bin,
+			 weight,
+			 jH_nbins,0,jH_nbins,
+			 jH_nbins,0,jH_nbins);
+  bool j1pass=lepside_ibin<=hadside_ibin ? lepside_pass :  hadside_pass;
+  bool j2pass=lepside_ibin>hadside_ibin ? lepside_pass :  hadside_pass;
+  if(j1pass && j2pass){
+    AnalyzerCore::FillHist("pp__j1bin__j2bin",j1bin,j2bin,
+                         weight,
+                         jH_nbins,0,jH_nbins,
+                         jH_nbins,0,jH_nbins);
+
+  }
+
+  if(j1pass && !j2pass){
+    AnalyzerCore::FillHist("pf__j1bin__j2bin",j1bin,j2bin,
+                         weight,
+                         jH_nbins,0,jH_nbins,
+                         jH_nbins,0,jH_nbins);
+
+  }
+  if(!j1pass && j2pass){
+    AnalyzerCore::FillHist("fp__j1bin__j2bin",j1bin,j2bin,
+                         weight,
+                         jH_nbins,0,jH_nbins,
+                         jH_nbins,0,jH_nbins);
+
+  }
+  if(!j1pass && !j2pass){
+    AnalyzerCore::FillHist("ff__j1bin__j2bin",j1bin,j2bin,
+                         weight,
+                         jH_nbins,0,jH_nbins,
+                         jH_nbins,0,jH_nbins);
+
+  }
+
+
+  
+  
+  //GetCutIdx_Pt
+  int lepside_ibinpt=GetCutIdx_Pt(v_tightjet[iblep]);
+  int hadside_ibinpt=GetCutIdx_Pt(v_tightjet[ibhad]);
+  int nbins_pt=5;
+  int j1binpt= lepside_ibinpt <=hadside_ibinpt ? lepside_ibinpt : hadside_ibinpt;
+  int j2binpt= lepside_ibinpt >hadside_ibinpt ? lepside_ibinpt : hadside_ibinpt;
+
+  AnalyzerCore::FillHist("j1binpt__j2binpt",j1binpt,j2binpt,
+                         weight,
+                         nbins_pt,0,nbins_pt,
+                         nbins_pt,0,nbins_pt);
+
+  j1pass = lepside_ibinpt <=hadside_ibinpt ? lepside_pass :  hadside_pass;
+  j2pass = lepside_ibinpt >hadside_ibinpt ? lepside_pass :  hadside_pass;
+
+  if(j1pass && j2pass ){
+    AnalyzerCore::FillHist("pp__j1binpt__j2binpt",j1binpt,j2binpt,
+                         weight,
+                         nbins_pt,0,nbins_pt,
+                         nbins_pt,0,nbins_pt);
+
+
+  }
+
+  if(j1pass && !j2pass ){
+    AnalyzerCore::FillHist("pf__j1binpt__j2binpt",j1binpt,j2binpt,
+                         weight,
+                         nbins_pt,0,nbins_pt,
+                         nbins_pt,0,nbins_pt);
+
+
+  }
+
+  if(!j1pass && j2pass ){
+    AnalyzerCore::FillHist("fp__j1binpt__j2binpt",j1binpt,j2binpt,
+                         weight,
+                         nbins_pt,0,nbins_pt,
+                         nbins_pt,0,nbins_pt);
+
+
+  }
+
+  if(!j1pass && !j2pass ){
+    AnalyzerCore::FillHist("ff__j1binpt__j2binpt",j1binpt,j2binpt,
+                         weight,
+                         nbins_pt,0,nbins_pt,
+                         nbins_pt,0,nbins_pt);
+
+
+  }
+
+  
+
+  
+  
+  //GetCutIdx_mOverPt
+  int lepside_ibinmOverPt=GetCutIdx_mOverPt(v_tightjet[iblep]);
+  int hadside_ibinmOverPt=GetCutIdx_mOverPt(v_tightjet[ibhad]);
+  int nbins_mOverPt=5;
+  int j1binmOverPt= lepside_ibinmOverPt <=hadside_ibinmOverPt ? lepside_ibinmOverPt : hadside_ibinmOverPt;
+  int j2binmOverPt= lepside_ibinmOverPt >hadside_ibinmOverPt ? lepside_ibinmOverPt : hadside_ibinmOverPt;
+  AnalyzerCore::FillHist("j1binmOverPt__j2binmOverPt",j1binmOverPt,j2binmOverPt,
+                         weight,
+                         nbins_mOverPt,0,nbins_mOverPt,
+                         nbins_mOverPt,0,nbins_mOverPt);
+
+  j1pass = lepside_ibinmOverPt <=hadside_ibinmOverPt ? lepside_pass :  hadside_pass;
+  j2pass = lepside_ibinmOverPt >hadside_ibinmOverPt ? lepside_pass :  hadside_pass;
+  if(j1pass && j2pass){
+    AnalyzerCore::FillHist("pp__j1binmOverPt__j2binmOverPt",j1binmOverPt,j2binmOverPt,
+                         weight,
+                         nbins_mOverPt,0,nbins_mOverPt,
+                         nbins_mOverPt,0,nbins_mOverPt);
+  }
+  if(j1pass && !j2pass){
+    AnalyzerCore::FillHist("pf__j1binmOverPt__j2binmOverPt",j1binmOverPt,j2binmOverPt,
+                         weight,
+                         nbins_mOverPt,0,nbins_mOverPt,
+                         nbins_mOverPt,0,nbins_mOverPt);
+  }
+  if(!j1pass && j2pass){
+    AnalyzerCore::FillHist("fp__j1binmOverPt__j2binmOverPt",j1binmOverPt,j2binmOverPt,
+                         weight,
+                         nbins_mOverPt,0,nbins_mOverPt,
+                         nbins_mOverPt,0,nbins_mOverPt);
+  }
+
+  if(!j1pass && !j2pass){
+    AnalyzerCore::FillHist("ff__j1binmOverPt__j2binmOverPt",j1binmOverPt,j2binmOverPt,
+                         weight,
+                         nbins_mOverPt,0,nbins_mOverPt,
+                         nbins_mOverPt,0,nbins_mOverPt);
+  }
+  
+
+  
+  
+}
 
 
 void TTsemiLepChargeScoreEfficiencyMeasurement::RunBJet(TString bjetname, int bjetidx, int bgenidx, TLorentzVector &Tcand){
@@ -803,6 +1001,51 @@ TString TTsemiLepChargeScoreEfficiencyMeasurement::GetCutSuffix_OLD(double this_
   
 }
 //---For AN Object section, add MET lep jet bjet distributions are needed.
+
+int TTsemiLepChargeScoreEfficiencyMeasurement::GetCutIdx_Pt(const Jet& _this_jet){
+
+  int ret=-1;
+
+  double this_bjet_pt=_this_jet.Pt();
+  if(this_bjet_pt > 140.){
+    ret=4;
+  }
+  else if(this_bjet_pt > 100.){
+    ret=3;
+  }
+  else if(this_bjet_pt > 70.){
+    ret=2;
+  }
+  else if(this_bjet_pt > 50.){
+    ret=1;
+  }
+  else if(this_bjet_pt > 30.){
+    ret=0;
+  }
+  else{
+    ret=-1;
+  }
+  return ret;
+}
+int TTsemiLepChargeScoreEfficiencyMeasurement::GetCutIdx_mOverPt(const Jet& _this_jet){
+  double this_mOverPt=_this_jet.M()/_this_jet.Pt();
+  int ret=-1;
+  if(this_mOverPt>0.25){
+    ret=4;
+  }else if(this_mOverPt>0.2){
+    ret=3;
+  }else if(this_mOverPt>0.15){
+    ret=2;
+  }else if(this_mOverPt>0.1){
+    ret=1;
+  }else{
+    ret=0;
+  }
+  
+  return ret;
+  
+}
+
 
 
 TString TTsemiLepChargeScoreEfficiencyMeasurement::GetCutSuffix_Pt(const Jet& _this_jet){
