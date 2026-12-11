@@ -98,7 +98,7 @@ void TTsemiLepChargeScoreEfficiencyMeasurement::initializeAnalyzer(){
     Setup_bChargeIDEff("TTsemiLepChargeScoreEfficiencyMeasurement_HADDED.root",true);
   }
 
-  ptcorrel=HasFlag("ptcorrel");//pt bin correl study
+  jcorrelstudy=HasFlag("jcorrelstudy");//jet sample correl study
   
   InitJetAssigenChi2Fitter();
 
@@ -355,7 +355,7 @@ void TTsemiLepChargeScoreEfficiencyMeasurement::Run(){
     return;
   }
   //  cut_suffix_muH= "__"+GetCutSuffix_muH(v_tightjet[bjetidx]);
-  if(ptcorrel){
+  if(jcorrelstudy){
  
     BinCorrelStudy();
     return;

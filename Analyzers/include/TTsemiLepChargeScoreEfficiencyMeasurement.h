@@ -143,7 +143,7 @@ public:
   bool apply_sltideff;
   bool apply_bchargeeff_TT;
   //
-  bool ptcorrel;
+  bool jcorrelstudy;
   TString JETPUID="";
   //bool TurnOnFillHist;
 
