@@ -1076,7 +1076,8 @@ class JHAnalyzerBase : public AnalyzerCore {
 
   //genjet suffix
   int Get_bsign_DY1b_genjet_base();
-
+  TLorentzVector v_b_genjet;
+  TString Get_rapidity_region_suffix(TLorentzVector this_Z, TLorentzVector this_b );
 
   //other flav
   void ChargeDetOtherFlavour(const Jet& thisJet, int thisChargeID, int measured_charge);

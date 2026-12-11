@@ -108,6 +108,8 @@ public:
   bool prob_factor_test;
   //dytt
   bool IsDYTauTau;
+  //----dy truth rapidity suffix
+  bool rsuffix;
 };
 
 

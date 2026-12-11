@@ -11067,6 +11067,12 @@ int JHAnalyzerBase::Get_bsign_DY1b_genjet_base(){
   unsigned int n_bbar_genjet=0;
   
   unsigned int ngenjet=genjet_pt->size();
+
+
+  v_b_genjet.SetPxPyPzE(0,0,0,0);
+  int idx_b_genjet=-1;
+  
+  
   for(unsigned i = 0 ; i < ngenjet ; i++){
     double this_pt=genjet_pt->at(i);
     double this_aeta=fabs(genjet_eta->at(i));
@@ -11077,14 +11083,47 @@ int JHAnalyzerBase::Get_bsign_DY1b_genjet_base(){
     int nBHadrons_b=genjet_nBHadrons_b->at(i);
     int nBHadrons_bbar=genjet_nBHadrons_bbar->at(i);
 
-    if(nBHadrons_b==1 && nBHadrons_bbar==0) n_b_genjet+=1;
-    if(nBHadrons_b==0 && nBHadrons_bbar==1) n_bbar_genjet+=1;
+    if(nBHadrons_b==1 && nBHadrons_bbar==0){
+      n_b_genjet+=1;
+      idx_b_genjet=i;
+    }
+    if(nBHadrons_b==0 && nBHadrons_bbar==1){
+      n_bbar_genjet+=1;
+      idx_b_genjet=i;
+    }
   }
   int ret=0;
   if(n_b_genjet==1 && n_bbar_genjet==0){
     ret=-1;
+    v_b_genjet.SetPtEtaPhiM(genjet_pt->at(idx_b_genjet), genjet_eta->at(idx_b_genjet), genjet_phi->at(idx_b_genjet), genjet_energy->at(idx_b_genjet));
   }else if(n_b_genjet==0 && n_bbar_genjet==1){
     ret=+1;
+    v_b_genjet.SetPtEtaPhiM(genjet_pt->at(idx_b_genjet), genjet_eta->at(idx_b_genjet), genjet_phi->at(idx_b_genjet), genjet_energy->at(idx_b_genjet));
   }
   return ret;
+}
+
+
+TString JHAnalyzerBase::Get_rapidity_region_suffix(TLorentzVector this_Z, TLorentzVector this_b){
+  double this_Zy=this_Z.Rapidity();
+  double this_by=this_b.Rapidity();
+
+  
+  if((this_by-this_Zy)*this_Zy>0 && fabs(this_by-this_Zy)>0.4){
+    //suffix_rapidity_region="low_peak";
+    return "low_peak";
+  }else if((this_by-this_Zy)*this_Zy>0 && fabs(this_by-this_Zy)<0.4){
+    //suffix_rapidity_region="broad";
+    return "broad"; 
+  }else if((this_by-this_Zy)*this_Zy<0 && fabs(this_Zy)>1.2){
+    //suffix_rapidity_region="high_peak";
+    //suffix_rapidity_region_idx=3;
+    return "high_peak";
+  }else{
+    //suffix_rapidity_region="mid_peak";
+    //suffix_rapidity_region_idx=2;
+    return "mid_peak";
+  }
+
+
 }

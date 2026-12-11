@@ -99,7 +99,7 @@ void PreselectionToBDTRegionAnalyzer::initializeAnalyzer(){
     jhchoi_newtree->Branch("x_b_all",&x_b_all);
     jhchoi_newtree->Branch("x_g_all",&x_g_all);
   }
-
+  rsuffix=HasFlag("rsuffix");
   addxsuffix=HasFlag("addxsuffix");
   bsuffixall=HasFlag("bsuffixall");
   genjetsuffix=HasFlag("genjetsuffix");
@@ -1076,7 +1076,17 @@ void PreselectionToBDTRegionAnalyzer::TruthLoop(){
       IsDYbplus=0;
       IsDYbminus=1;
     }
+    if(rsuffix && (IsDYbplus||IsDYbminus)){
+      TLorentzVector thisZ;
+      thisZ=gen_l0_dressed+gen_l1_dressed;
+      TString this_rsuffix=Get_rapidity_region_suffix(thisZ, v_b_genjet);
+      this_bsuffix+="_"+this_rsuffix;
+    }
+
     ProcessName="DY"+this_bsuffix;
+    //Z by dressed lepton
+
+    
   }
 
   
