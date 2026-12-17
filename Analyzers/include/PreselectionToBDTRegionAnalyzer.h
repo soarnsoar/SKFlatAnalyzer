@@ -86,6 +86,7 @@ public:
   bool addxsuffix;
   bool bsuffixall;
   bool genjetsuffix;
+  bool jfsuffix;
   bool flavourcheck;
   double maxMET,min_dphi_z_b,min_z_pt,max_ptzb;
 
@@ -110,6 +111,9 @@ public:
   bool IsDYTauTau;
   //----dy truth rapidity suffix
   bool rsuffix;
+
+
+  TString mcjet_fsuffix;
 };
 
 

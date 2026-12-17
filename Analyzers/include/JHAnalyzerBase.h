@@ -1051,9 +1051,11 @@ class JHAnalyzerBase : public AnalyzerCore {
   vector<int> v_nbin_acc;
 
   //bchargeid acc variation of other flavour
-  std::map<int, std::vector<double>> r_otherflav_charge_Pplus_Up;
+  std::map<int, double> r_otherflav_charge_Pplus_correl_Up;
+  std::map<int, std::vector<double>> r_otherflav_charge_Pplus_uncorrel_Up;
   //index = flav,bchargeid
-  std::map<int, std::vector<double>> r_otherflav_charge_Pplus_Down;
+  std::map<int, double> r_otherflav_charge_Pplus_correl_Down;
+  std::map<int, std::vector<double>> r_otherflav_charge_Pplus_uncorrel_Down;
   //flav=0 : gluon/others // flav==1 : light plus // flav==-1 : light minus //flav==4 : cplus //flav==-4:cminus
 
   
@@ -1082,9 +1084,15 @@ class JHAnalyzerBase : public AnalyzerCore {
   //other flav
   void ChargeDetOtherFlavour(const Jet& thisJet, int thisChargeID, int measured_charge);
   double GetPplusMC(int flav_cat_int,int thisChargeID);
+  double Get_dA_charge_by_shift(int thisChargeID);
+  double Get_dA_charge_by_syst(int thisChargeID);
+  
   void ReadOtherFlavourPplus();
   vector<TH1D*> v_h_Pplus; //index=id 
+  TH1D* h_otherflav_uncer_correl;
+  TH1D* h_otherflav_uncer_uncorrel;
 
+  TString JetFlavourSuffix(const Jet& this_jet);
 private:
   MomentumVar _CurrentSys;
   JetTagging::Parameters jtp;

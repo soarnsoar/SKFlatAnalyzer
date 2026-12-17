@@ -88,5 +88,7 @@
 
 #pragma link C++ class PreselectionToBDTRegionAnalyzer+;
 
+#pragma link C++ class W1bChargeScoreAccuracyMeasurement+;
+
 
 #endif

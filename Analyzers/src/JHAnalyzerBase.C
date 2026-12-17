@@ -562,9 +562,13 @@ void JHAnalyzerBase::SetEventBaseSysWeight(){
 
 
   //other flav's charge det
+  for(int i = 0; i < 6; ++i){
+    r_otherflav_charge_Pplus_correl_Up[i] = 1.0;
+    r_otherflav_charge_Pplus_correl_Down[i] = 1.0;
+  }
   for(int flav : {-4, -1, 0, 1, 4}){
-    r_otherflav_charge_Pplus_Up[flav].assign(6, 1.0);
-    r_otherflav_charge_Pplus_Down[flav].assign(6, 1.0);
+    r_otherflav_charge_Pplus_uncorrel_Up[flav].assign(6, 1.0);
+    r_otherflav_charge_Pplus_uncorrel_Down[flav].assign(6, 1.0);    
   }
 
 
@@ -1359,21 +1363,26 @@ void JHAnalyzerBase::FillHistChargeAcc(TString histname, double value, double th
 
 void JHAnalyzerBase::FillHistOtherFlavChargeDet(TString histname, double value, double this_weight, int n_bin, double x_min, double x_max){
 
-  for(int flav : {-4, -1, 0, 1, 4}){
-    for (int ibchargeid = 0; ibchargeid < n_bChargeID; ++ibchargeid) {
-      FillHistUp("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_bin"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_Up[flav][ibchargeid],  n_bin,x_min,x_max);
-      FillHistDown("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_bin"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_Down[flav][ibchargeid],  n_bin,x_min,x_max);
+  for (int ibchargeid = 0; ibchargeid < n_bChargeID; ++ibchargeid) {
+    FillHistUp("bChargeDet_OtherFlav_bChargeID"+TString::Itoa(ibchargeid, 10)+"_correl"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_correl_Up[ibchargeid],  n_bin,x_min,x_max);
+    FillHistDown("bChargeDet_OtherFlav_bChargeID"+TString::Itoa(ibchargeid, 10)+"_correl"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_correl_Down[ibchargeid],  n_bin,x_min,x_max);
+    for(int flav : {-4, -1, 0, 1, 4}){
+      FillHistUp("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_uncorrel"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_uncorrel_Up[flav][ibchargeid],  n_bin,x_min,x_max);
+      FillHistDown("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_uncorrel"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_uncorrel_Down[flav][ibchargeid],  n_bin,x_min,x_max);      
     }//[end]ibchargeid loop
   }//[end]flav 
 }
 
 
 void JHAnalyzerBase::FillHistOtherFlavChargeDet(TString histname, double value, double this_weight, int n_bin, double *xbins){
+
   //---n_bin,xbins
+  for (int ibchargeid = 0; ibchargeid < n_bChargeID; ++ibchargeid) {
+    FillHistUp("bChargeDet_OtherFlav_bChargeID"+TString::Itoa(ibchargeid, 10)+"_correl"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_correl_Up[ibchargeid],  n_bin,xbins);
+    FillHistDown("bChargeDet_OtherFlav_bChargeID"+TString::Itoa(ibchargeid, 10)+"_correl"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_correl_Down[ibchargeid],  n_bin,xbins);
     for(int flav : {-4, -1, 0, 1, 4}){
-    for (int ibchargeid = 0; ibchargeid < n_bChargeID; ++ibchargeid) {
-      FillHistUp("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_bin"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_Up[flav][ibchargeid],  n_bin,xbins);
-      FillHistDown("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_bin"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_Down[flav][ibchargeid],  n_bin,xbins);
+      FillHistUp("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_uncorrel"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_uncorrel_Up[flav][ibchargeid],  n_bin,xbins);
+      FillHistDown("bChargeDet_OtherFlav"+std::to_string(flav)+"_bChargeID"+TString::Itoa(ibchargeid, 10)+"_uncorrel"+DataEra, histname, value,this_weight*r_otherflav_charge_Pplus_uncorrel_Down[flav][ibchargeid],  n_bin,xbins);      
     }//[end]ibchargeid loop
   }//[end]flav 
 }
@@ -4430,7 +4439,7 @@ JHAnalyzerBase::bjetvar JHAnalyzerBase::Get_bjetvar(const Jet &this_jet){
   ret.pt=this_jet.Pt();
   ret.aeta=fabs(this_jet.Eta());
   ret.eta=this_jet.Eta();
-
+  ret.mass=this_jet.M();
 
 
   ret.partonFlavour=this_jet.partonFlavour();//if is data -> 0
@@ -6726,7 +6735,15 @@ void JHAnalyzerBase::ReadOtherFlavourPplus(){
     tfile_pplus->Close();
     delete tfile_pplus;
   }
-  
+  TString uncertaintypath=datapath+"/"+DataEra+"/bChargeID_OtherFlav/Uncertainty/"+DataEra+"__Conservative.root";
+  TFile *tfile_uncer=TFile::Open(uncertaintypath);
+  h_otherflav_uncer_correl=(TH1D*)tfile_uncer->Get("abs_dA_charge_ShiftByCorr")->Clone();
+  h_otherflav_uncer_correl->SetDirectory(0);
+  h_otherflav_uncer_uncorrel=(TH1D*)tfile_uncer->Get("abs_dA_charge_dUpDown")->Clone();
+  h_otherflav_uncer_uncorrel->SetDirectory(0);
+  tfile_uncer->Close();
+  delete tfile_uncer;
+    
 }
 
 void JHAnalyzerBase::Read_bChargeID_SF(bool readsltonly){
@@ -9121,14 +9138,58 @@ void JHAnalyzerBase::MeasureMC_bChargeAcc_testlep(vector<Jet> vJets ){
 
 }
 
-
+TString JHAnalyzerBase::JetFlavourSuffix(const Jet& this_jet){
+    TString flav_cat="";
+    int flav_cat_int=0;
+    int this_partonFlavour=this_jet.partonFlavour();
+    int this_hadronFlavour=this_jet.hadronFlavour();
+    if(abs(this_partonFlavour)==5 && this_hadronFlavour==5){//genuine b                                                                                                                                                                     
+      if(this_partonFlavour>0){
+        flav_cat="bminus";
+        flav_cat_int=5;
+      }else{
+        flav_cat="bplus";
+        flav_cat_int=-5;
+      }
+    }else if(abs(this_partonFlavour)==4 && this_hadronFlavour==4){//genuine c                                                                                                                                                               
+      if(this_partonFlavour>0){
+        flav_cat="cplus";
+        flav_cat_int=4;
+      }else{
+        flav_cat="cminus";
+        flav_cat_int=-4;
+      }
+    }else if(this_hadronFlavour==0 && abs(this_partonFlavour)>=1 && abs(this_partonFlavour)<=3){//genuine l                                                                                                                                 
+      if(abs(this_partonFlavour) ==1 || abs(this_partonFlavour)==3){//d or s                                                                                                                                                                
+        if(this_partonFlavour>0){
+          flav_cat="lminus";
+          flav_cat_int=-1;
+        }else{
+          flav_cat="lplus";
+          flav_cat_int=+1;
+        }
+      }else{//u quark                                                                                                                                                                                                                       
+        if(this_partonFlavour>0){
+          flav_cat="lplus";
+          flav_cat_int=1;
+        }else{
+          flav_cat="lminus";
+          flav_cat_int=-1;
+        }
+      }
+    }else{//other cases -> gluon or flavour matching failed                                                                                                                                                                                 
+      flav_cat="gORothers";
+      flav_cat_int=0;
+    }
+    return flav_cat;
+}
 
 
 void JHAnalyzerBase::MeasureMC_ChargeAssignOthers(vector<Jet> vJets ){
   TString weight_sign_str= weight > 0 ? "_POS" : "_NEG";
 
   for(auto& this_jet : vJets){
-    if(fabs(this_jet.partonFlavour())==5 && this_jet.hadronFlavour()==5) continue; // bplus bminus cases
+    //if(fabs(this_jet.partonFlavour())==5 && this_jet.hadronFlavour()==5) continue; // bplus bminus cases
 
     bool HasPromptLep=false;
     for(int ig=0; ig<v_genlepidx.size();ig++){
@@ -9146,7 +9207,15 @@ void JHAnalyzerBase::MeasureMC_ChargeAssignOthers(vector<Jet> vJets ){
     int flav_cat_int=0;
     int this_partonFlavour=this_jet.partonFlavour();
     int this_hadronFlavour=this_jet.hadronFlavour();
-    if(abs(this_partonFlavour)==4 && this_hadronFlavour==4){//genuine c
+    if(abs(this_partonFlavour)==5 && this_hadronFlavour==5){//genuine b
+      if(this_partonFlavour>0){
+	flav_cat="bminus";
+	flav_cat_int=5;
+      }else{
+	flav_cat="bplus";
+	flav_cat_int=-5;
+      }
+    }else if(abs(this_partonFlavour)==4 && this_hadronFlavour==4){//genuine c
       if(this_partonFlavour>0){
 	flav_cat="cplus";
 	flav_cat_int=4;
@@ -9213,14 +9282,22 @@ void JHAnalyzerBase::MeasureMC_ChargeAssignOthers(vector<Jet> vJets ){
       AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_chargeid"+std::to_string(thisChargeID)+"_denom",                 flav, weight, 28, -6,22);
       AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_chargeid"+std::to_string(thisChargeID)+"_denom"+weight_sign_str, flav, weight, 28,-6,22);
 
-      AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_denom",                 flav_cat_int, weight, 9, -4.5,4.5);
-      AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_denom"+weight_sign_str, flav_cat_int, weight, 9,-4.5,4.5);
-      
+      AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_denom",                 flav_cat_int, weight, 13,-6.5,6.5);
+      AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_denom"+weight_sign_str, flav_cat_int, weight, 13,-6.5,6.5);
+      if(abs(flav_cat_int)!=5){
+	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_denom",                 6, weight, 13,-6.5,6.5);
+	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_denom"+weight_sign_str, 6, weight, 13,-6.5,6.5);
+      }
       if(measured_charge>0){
 	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_chargeid"+std::to_string(thisChargeID)+"_num",                 flav, weight, 28,-6,22);
 	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_chargeid"+std::to_string(thisChargeID)+"_num"+weight_sign_str, flav, weight, 28,-6,22);
-	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_num",                 flav_cat_int, weight, 9, -4.5,4.5);
-	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_num"+weight_sign_str, flav_cat_int, weight, 9,-4.5,4.5);
+	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_num",                 flav_cat_int, weight, 13,-6.5,6.5);
+	AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_num"+weight_sign_str, flav_cat_int, weight,13,-6.5,6.5);
+	if(abs(flav_cat_int)!=5){
+	  AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_num",                 6, weight, 13,-6.5,6.5);
+	  AnalyzerCore::FillHist("Jet_"+DataEra+"_measuredPlus_flavcat_chargeid"+std::to_string(thisChargeID)+"_num"+weight_sign_str, 6, weight,13,-6.5,6.5);
+	}	
+
       }
     }
 
@@ -10191,6 +10268,17 @@ double JHAnalyzerBase::GetPplusMC(int flav_cat_int,int thisChargeID){
   return h->GetBinContent(bin);
 
 }
+double JHAnalyzerBase::Get_dA_charge_by_shift(int thisChargeID){
+  int bin = h_otherflav_uncer_correl->GetXaxis()->FindBin(thisChargeID);
+  return h_otherflav_uncer_correl->GetBinContent(bin);
+}
+double JHAnalyzerBase::Get_dA_charge_by_syst(int thisChargeID){
+  int bin = h_otherflav_uncer_uncorrel->GetXaxis()->FindBin(thisChargeID);
+  return h_otherflav_uncer_uncorrel->GetBinContent(bin);
+}
+
+
+
 
 void JHAnalyzerBase::ChargeDetOtherFlavour(const Jet& thisJet, int thisChargeID, int measured_charge){
   int this_hadronFlavour=thisJet.hadronFlavour();
@@ -10235,23 +10323,65 @@ void JHAnalyzerBase::ChargeDetOtherFlavour(const Jet& thisJet, int thisChargeID,
 
   //PplusMC[flav_cat_int][thisChargeID]
   double this_PplusMC=GetPplusMC(flav_cat_int,thisChargeID);
-  double this_r_Up=1., this_r_Down=1.;
-  if(measured_charge>0){
-    if(this_PplusMC*1.5 <1) this_r_Up=1.5;
-    else this_r_Up=1/this_PplusMC;
-    this_r_Down=0.5;
-  }else if(measured_charge<0){//measured as -
-    double this_PminusMC = 1-this_PplusMC;
-    double this_PminusMCUp= 1-this_PplusMC*1.5;
-    if(this_PminusMCUp<=0) this_r_Up=0.;
-    else this_r_Up=this_PminusMCUp/this_PminusMC;
 
-    double this_PminusMCDown= 1-this_PplusMC*0.5;
-    this_r_Down=this_PminusMCDown/this_PminusMC;
+  //----correlated component -> shift by correction
+  double this_r_correl_Up=1., this_r_correl_Down=1.;
+  double dA_charge_by_shift=fabs(Get_dA_charge_by_shift(thisChargeID));
+
+  //--direction for |A_charge| increase
+  double this_Pplus_correl_Up   = this_PplusMC > 0.5 ? this_PplusMC+dA_charge_by_shift/2 : this_PplusMC-dA_charge_by_shift/2;
+  if(this_PplusMC == 0.5) this_Pplus_correl_Up = this_PplusMC;
+  if(this_Pplus_correl_Up>1) this_Pplus_correl_Up=1.;
+  if(this_Pplus_correl_Up<0) this_Pplus_correl_Up=0.;
+  //--direction for |A_charge| dencrease
+  double this_Pplus_correl_Down = this_PplusMC > 0.5 ? this_PplusMC-dA_charge_by_shift/2 : this_PplusMC+dA_charge_by_shift/2;
+  if(this_PplusMC>0.5){ // if nominal A_charge > 0 
+    if(this_Pplus_correl_Down < 0.5) this_Pplus_correl_Down=0.5;
+  }else if(this_PplusMC<0.5){//if nominal A_charge<0{
+    if(this_Pplus_correl_Down>0.5) this_Pplus_correl_Down=0.5;
+  }else{
+    this_Pplus_correl_Down = this_PplusMC;
+  }
+  
+  
+
+  
+  if(measured_charge>0 && this_PplusMC>0){
+    
+    this_r_correl_Up   = this_Pplus_correl_Up/this_PplusMC;
+    this_r_correl_Down = this_Pplus_correl_Down/this_PplusMC;
+    
+  }else if(measured_charge<0 && this_PplusMC<1){
+    
+    this_r_correl_Up   = (1-this_Pplus_correl_Up)/(1-this_PplusMC);
+    this_r_correl_Down = (1-this_Pplus_correl_Down)/(1-this_PplusMC);
     
   }
-  r_otherflav_charge_Pplus_Up[flav_cat_int][thisChargeID] *= this_r_Up;
-  r_otherflav_charge_Pplus_Down[flav_cat_int][thisChargeID] *= this_r_Down;
+
+  r_otherflav_charge_Pplus_correl_Up[thisChargeID] *= this_r_correl_Up;
+  r_otherflav_charge_Pplus_correl_Down[thisChargeID] *= this_r_correl_Down;
+
+  //---uncorrelated component -> correction's syst uncertainty -> uncoreelated aross the flavours
+  double this_r_uncorrel_Up=1., this_r_uncorrel_Down=1.;
+  double dA_charge_by_syst=fabs(Get_dA_charge_by_syst(thisChargeID));
+
+  //--d(A_charge) = 2*dP(plus)
+  double this_Pplus_uncorrel_Up = this_PplusMC + dA_charge_by_syst/2;
+  if(this_Pplus_uncorrel_Up>1) this_Pplus_uncorrel_Up=1.;
+  double this_Pplus_uncorrel_Down = this_PplusMC - dA_charge_by_syst/2;
+  if(this_Pplus_uncorrel_Down<0) this_Pplus_uncorrel_Down=0.;
+  if(measured_charge>0 && this_PplusMC>0){
+    this_r_uncorrel_Up = this_Pplus_uncorrel_Up/this_PplusMC;
+    this_r_uncorrel_Down = this_Pplus_uncorrel_Down/this_PplusMC;
+  }else if(measured_charge<0 && this_PplusMC<1){
+    this_r_uncorrel_Up   = (1-this_Pplus_uncorrel_Up)/(1-this_PplusMC);
+    this_r_uncorrel_Down = (1-this_Pplus_uncorrel_Down)/(1-this_PplusMC);
+  }
+  r_otherflav_charge_Pplus_uncorrel_Up[flav_cat_int][thisChargeID] *= this_r_uncorrel_Up;
+  r_otherflav_charge_Pplus_uncorrel_Down[flav_cat_int][thisChargeID] *= this_r_uncorrel_Down;
+
+  
+  
 }
 
 double JHAnalyzerBase::GetChargeAccCorr(const Jet& thisJet, int thisChargeID, int measured_charge){
@@ -11058,8 +11188,31 @@ void JHAnalyzerBase::Load_r_bPDFsym(){
 
 
 int JHAnalyzerBase::Get_bsign_DY1b_genjet_base(){
+  v_b_genjet.SetPxPyPzE(0,0,0,0);
   if(!IsDYSample) return 0;
+  //For Z and lepton
+  /// 60<Mll<120
+  // ptl1 >25 ptl2 >15
+  // |eta| < 2.4
+  //---Zmass cut--//
+  
+  TLorentzVector this_vZ;
+  this_vZ=gen_l0_dressed+gen_l1_dressed;
+  double this_mZ=this_vZ.M();
+  if(this_mZ < 60. || this_mZ>120.) return 0;
+  //---lepton pt/eta---//
+  double pt_l0=gen_l0_dressed.Pt();
+  double pt_l1=gen_l1_dressed.Pt();
+  double leading_pt = max(pt_l0,pt_l1);
+  double subleading_pt = min(pt_l0,pt_l1);
+  if(leading_pt < 25.) return 0;
+  if(subleading_pt < 15.) return 0;
+  if(fabs(gen_l0_dressed.Eta())>2.4) return 0;
+  if(fabs(gen_l1_dressed.Eta())>2.4) return 0;
 
+  ///----lepton pair cut done----//
+  
+  //---For Jet
   double etacut=2.4;
   double ptcut=30;
   
@@ -11069,7 +11222,7 @@ int JHAnalyzerBase::Get_bsign_DY1b_genjet_base(){
   unsigned int ngenjet=genjet_pt->size();
 
 
-  v_b_genjet.SetPxPyPzE(0,0,0,0);
+
   int idx_b_genjet=-1;
   
   
@@ -11095,10 +11248,10 @@ int JHAnalyzerBase::Get_bsign_DY1b_genjet_base(){
   int ret=0;
   if(n_b_genjet==1 && n_bbar_genjet==0){
     ret=-1;
-    v_b_genjet.SetPtEtaPhiM(genjet_pt->at(idx_b_genjet), genjet_eta->at(idx_b_genjet), genjet_phi->at(idx_b_genjet), genjet_energy->at(idx_b_genjet));
+    v_b_genjet.SetPtEtaPhiE(genjet_pt->at(idx_b_genjet), genjet_eta->at(idx_b_genjet), genjet_phi->at(idx_b_genjet), genjet_energy->at(idx_b_genjet));
   }else if(n_b_genjet==0 && n_bbar_genjet==1){
     ret=+1;
-    v_b_genjet.SetPtEtaPhiM(genjet_pt->at(idx_b_genjet), genjet_eta->at(idx_b_genjet), genjet_phi->at(idx_b_genjet), genjet_energy->at(idx_b_genjet));
+    v_b_genjet.SetPtEtaPhiE(genjet_pt->at(idx_b_genjet), genjet_eta->at(idx_b_genjet), genjet_phi->at(idx_b_genjet), genjet_energy->at(idx_b_genjet));
   }
   return ret;
 }

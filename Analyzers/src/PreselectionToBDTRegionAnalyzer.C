@@ -103,7 +103,8 @@ void PreselectionToBDTRegionAnalyzer::initializeAnalyzer(){
   addxsuffix=HasFlag("addxsuffix");
   bsuffixall=HasFlag("bsuffixall");
   genjetsuffix=HasFlag("genjetsuffix");
-
+  jfsuffix=HasFlag("jfsuffix");
+  
   flavourcheck=HasFlag("flavourcheck");
 
   prob_factor_test=HasFlag("prob_factor_test");
@@ -364,7 +365,13 @@ void PreselectionToBDTRegionAnalyzer::RunBasicZregion(){
     MeasureMC_ChargeAssignOthers(v_bjet);
     return;
   }
-  
+  //----
+  mcjet_fsuffix="";
+  if(jfsuffix && !IsDATA){
+    mcjet_fsuffix=JetFlavourSuffix(v_bjet[0]);
+    ProcessName+=mcjet_fsuffix;
+  }
+  //----
   
   bjet_y=v_bjet[0].Rapidity();
   bjet_eta=v_bjet[0].Eta();
@@ -681,7 +688,7 @@ void PreselectionToBDTRegionAnalyzer::RunBasicZregion(){
 
   
 
-
+  
   FillHist("AllEvents"+suffix_rapidity_region+"/bChargeID_all",fabs(measured_charge),weight,7,-0.5,6.5);
   if(measured_charge!=0){
     FillHist("AllEvents/rapidity_region",suffix_rapidity_region_idx,weight,5,-0.5,4.5);
@@ -766,6 +773,7 @@ void PreselectionToBDTRegionAnalyzer::FillHistAll_belectron(TString cutname,bele
 
 void PreselectionToBDTRegionAnalyzer::FillHistAll_bjet(TString cutname,bjetvar this_bjet){
   FillHist(cutname+"/bjet_pt",this_bjet.pt,weight,100,0,200);
+  FillHist(cutname+"/bjet_mOverPt",this_bjet.mass/this_bjet.pt,weight,20,0,1);
   FillHist(cutname+"/bjet_aeta",this_bjet.aeta,weight,60,0,3);
   FillHist(cutname+"/bjet_ChargedHadronEnergyFraction",this_bjet.ChargedHadronEnergyFraction,weight,100,0,1);
   FillHist(cutname+"/bjet_NeutralHadronEnergyFraction",this_bjet.NeutralHadronEnergyFraction,weight,100,0,1);
