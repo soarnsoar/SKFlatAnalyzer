@@ -20,6 +20,19 @@ void GetWeightSum_genjet::EventLoop(){
 }
 void GetWeightSum_genjet::TruthLoop(){
   double weight_sign = MCweight(true,false);
+  TLorentzVector this_vZ;
+  this_vZ=gen_l0_dressed+gen_l1_dressed;
+  double this_mZ=this_vZ.M();
+  if(this_mZ < 60. || this_mZ>120.) return;
+  //---lepton pt/eta---//
+  double pt_l0=gen_l0_dressed.Pt();
+  double pt_l1=gen_l1_dressed.Pt();
+  double leading_pt = max(pt_l0,pt_l1);
+  double subleading_pt = min(pt_l0,pt_l1);
+  if(leading_pt < 25.) return;
+  if(subleading_pt < 15.) return;
+  if(fabs(gen_l0_dressed.Eta())>2.4) return;
+  if(fabs(gen_l1_dressed.Eta())>2.4) return;
 
 
   double etacut=2.4;
