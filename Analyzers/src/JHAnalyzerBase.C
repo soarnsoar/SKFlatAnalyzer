@@ -10358,13 +10358,19 @@ void JHAnalyzerBase::ChargeDetOtherFlavour(const Jet& thisJet, int thisChargeID,
     
   }
 
+  if(flav_cat_int==0){//if gluon/others
+    this_r_correl_Up=1.;
+    this_r_correl_Down=1.;
+  }
   r_otherflav_charge_Pplus_correl_Up[thisChargeID] *= this_r_correl_Up;
   r_otherflav_charge_Pplus_correl_Down[thisChargeID] *= this_r_correl_Down;
 
   //---uncorrelated component -> correction's syst uncertainty -> uncoreelated aross the flavours
   double this_r_uncorrel_Up=1., this_r_uncorrel_Down=1.;
   double dA_charge_by_syst=fabs(Get_dA_charge_by_syst(thisChargeID));
-
+  if(flav_cat_int==0){//if gluon/others
+    dA_charge_by_syst=sqrt(dA_charge_by_syst*dA_charge_by_syst + dA_charge_by_shift*dA_charge_by_shift);
+  }
   //--d(A_charge) = 2*dP(plus)
   double this_Pplus_uncorrel_Up = this_PplusMC + dA_charge_by_syst/2;
   if(this_Pplus_uncorrel_Up>1) this_Pplus_uncorrel_Up=1.;
