@@ -1177,6 +1177,8 @@ void PreselectionToBDTRegionAnalyzer::Addxsuffix(){
     IsDYbminus=0;
     IsDYbplus=0;
 
+  }else{
+    ProcessName="DY";
   }
 
   //-----incoming b suffix
