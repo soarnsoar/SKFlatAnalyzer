@@ -1185,7 +1185,7 @@ void PreselectionToBDTRegionAnalyzer::Addxsuffix(){
 
   if(bsuffixall){
     if(suffix_b!="" || suffix_bbar!=""){
-      ProcessName+=+"_"+suffix_b+suffix_bbar;
+      ProcessName+="_"+suffix_b+suffix_bbar;
     }
     
     if(addxsuffix){
